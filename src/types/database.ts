@@ -286,6 +286,9 @@ export type ClientCommercial={id:string;entreprise_id:string;client_operationnel
 export type DocumentCommercial={id:string;entreprise_id:string;client_id:string;auteur_id:string;type:"devis"|"facture"|"avoir";source_id:string|null;jour:string;echeance:string|null;devise:DeviseCommerciale;lignes:LigneCommerciale[];total_ht:number;total_taxe:number;total_ttc:number;notes:string;statut:"brouillon"|"emis";numero:string|null;emis_le:string|null;emetteur:CommercialParametres|null;destinataire:ClientCommercial|null;version:number;created_at:string;updated_at:string};
 export type CommercialParametres={entreprise_id:string;nom:string;adresse:string;email:string;rcs:string;nif:string;stat:string;iban:string;swift:string;mention_fiscale:string;logo:string|null;confirme:boolean};
 export type CommercialReglement={id:string;entreprise_id:string;facture_id:string;auteur_id:string;jour:string;montant:number;mode:"virement"|"especes"|"carte"|"autre";reference:string;created_at:string};
+export type FinanceCompte={entreprise_id:string;code:string;libelle:string;devise:DeviseCommerciale|null;created_at:string};
+export type FinanceLigne={compte:string;debit:number;credit:number};
+export type FinanceEcriture={id:string;entreprise_id:string;auteur_id:string;jour:string;journal:"VE"|"AC"|"BQ"|"CA"|"OD";libelle:string;devise:DeviseCommerciale;montant_devise:number;taux:number;source_type:"manuel"|"facture"|"avoir"|"reglement";source_id:string|null;facture_id:string|null;client_id:string|null;compte_debit:string|null;compte_credit:string|null;compte_tresorerie:string|null;lignes:FinanceLigne[];total_debit:number;total_credit:number;created_at:string};
 export type Database = {
   public: {
     Tables: {
@@ -296,6 +299,8 @@ export type Database = {
       commercial_documents: TableDef<DocumentCommercial>;
       commercial_parametres: TableDef<CommercialParametres>;
       commercial_reglements: TableDef<CommercialReglement>;
+      finance_comptes: TableDef<FinanceCompte>;
+      finance_ecritures: TableDef<FinanceEcriture>;
       rapports_activite: TableDef<RapportActivite>;
       rapports_activite_historique: TableDef<RapportHistorique>;
       acces_clients: TableDef<AccesClient>;
