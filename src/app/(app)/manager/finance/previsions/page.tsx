@@ -56,10 +56,10 @@ export default async function Page({searchParams}:{searchParams:{horizon?:string
  if([a,b,c,d].some(x=>x.error)||[b,c,d].some(x=>x.data?.length===1000))return <main style={{padding:32}}><h1>Trésorerie prévisionnelle</h1><p role="alert">Les données sont indisponibles ou incomplètes. Aucun solde n’est calculé.</p></main>;
  const cfg=a.data,plans=b.data??[],docs=c.data??[],payments=d.data??[];
  const invoices=docs.filter(x=>x.type==="facture").map(x=>({doc:x,solde:Math.max(0,Math.round((Number(x.total_ttc)-payments.filter(y=>y.facture_id===x.id).reduce((r,y)=>r+Number(y.montant),0)-docs.filter(y=>y.type==="avoir"&&y.source_id===x.id).reduce((r,y)=>r+Number(y.total_ttc),0))*100)/100)})).filter(x=>x.solde>0);
- const commercial:Flux[]=invoices.map(x=>({jour:!x.doc.echeance||x.doc.echeance<today?today:x.doc.echeance,libelle:x.doc.numero??"Facture",sens:"entree",devise:x.doc.devise,montant:x.solde,variable:false,origine:x.doc.echeance&&x.doc.echeance<today?"Facture échue":"Facture émise"})).filter(x=>x.jour<end);
+ const commercial:Flux[]=invoices.map<Flux>(x=>({jour:!x.doc.echeance||x.doc.echeance<today?today:x.doc.echeance,libelle:x.doc.numero??"Facture",sens:"entree",devise:x.doc.devise,montant:x.solde,variable:false,origine:x.doc.echeance&&x.doc.echeance<today?"Facture échue":"Facture émise"})).filter(x=>x.jour<end);
  const flux=[...commercial,...plans.filter(x=>!x.simulation||sim).flatMap(x=>occurrences(x,today,end))].sort((a,b)=>a.jour.localeCompare(b.jour));
  const result=cfg&&cfg.date_solde===today?forecast(flux,cfg,today,end,horizon==="12",{entree:fIn/100,sortie:fOut/100}):null;
- const valid=result&&result.missing===0,periods=valid?result.periods:[],last=periods[periods.length-1];
+ const valid=result&&result.missing===0,periods=result&&result.missing===0?result.periods:[],last=periods[periods.length-1];
  const url=(extra:Record<string,string>)=>"/manager/finance/previsions?"+new URLSearchParams({horizon,scenario,sim:sim?"oui":"non",...extra}).toString();
  const totalIn=periods.reduce((r,x)=>r+x.entrees,0),totalOut=periods.reduce((r,x)=>r+x.sorties,0);
  return <main style={{padding:"28px 32px",maxWidth:1600,margin:"auto"}}>
