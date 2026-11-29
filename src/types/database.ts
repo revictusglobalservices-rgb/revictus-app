@@ -288,7 +288,7 @@ export type CommercialParametres={entreprise_id:string;nom:string;adresse:string
 export type CommercialReglement={id:string;entreprise_id:string;facture_id:string;auteur_id:string;jour:string;montant:number;mode:"virement"|"especes"|"carte"|"autre";reference:string;created_at:string};
 export type FinanceCompte={entreprise_id:string;code:string;libelle:string;devise:DeviseCommerciale|null;created_at:string};
 export type FinanceLigne={compte:string;debit:number;credit:number};
-export type FinanceEcriture={id:string;entreprise_id:string;auteur_id:string;jour:string;journal:"VE"|"AC"|"BQ"|"CA"|"OD";libelle:string;devise:DeviseCommerciale;montant_devise:number;taux:number;source_type:"manuel"|"facture"|"avoir"|"reglement";source_id:string|null;facture_id:string|null;client_id:string|null;compte_debit:string|null;compte_credit:string|null;compte_tresorerie:string|null;lignes:FinanceLigne[];total_debit:number;total_credit:number;created_at:string};
+export type FinanceEcriture={id:string;entreprise_id:string;auteur_id:string;jour:string;journal:"VE"|"AC"|"BQ"|"CA"|"OD";libelle:string;devise:DeviseCommerciale;montant_devise:number;taux:number;source_type:"manuel"|"facture"|"avoir"|"reglement"|"prestation"|"prestation_reglement";prestation_id:string|null;source_id:string|null;facture_id:string|null;client_id:string|null;compte_debit:string|null;compte_credit:string|null;compte_tresorerie:string|null;lignes:FinanceLigne[];total_debit:number;total_credit:number;created_at:string};
 export type FinancePrevisionParametres={entreprise_id:string;solde_initial:number;date_solde:string;taux_eur:number|null;taux_usd:number|null;taux_chf:number|null;taux_cad:number|null;updated_at:string};
 export type FinancePrevision={id:string;entreprise_id:string;auteur_id:string;libelle:string;sens:"entree"|"sortie";categorie:"contrat"|"salaires"|"charges"|"investissement"|"autre";jour:string;recurrence:"unique"|"mensuelle";fin:string|null;devise:DeviseCommerciale;montant:number;variable:boolean;simulation:boolean;actif:boolean;created_at:string};
 export type FinanceContrat={id:string;entreprise_id:string;client_id:string;nom:string;debut:string;fin:string|null;actif:boolean;created_at:string};
@@ -296,9 +296,10 @@ export type FinancePart={contrat_id:string;bps:number};
 export type FinanceAffectation={ecriture_id:string;entreprise_id:string;auteur_id:string;parts:FinancePart[];version:number;updated_at:string};
 export type PaieAffiliation="a_verifier"|"non_affilie"|"affilie";
 export type PaieRemuneration={base_convenue:"brut"|"net";cnaps:PaieAffiliation;sante:PaieAffiliation;id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois_effet:string;mode:"mensuel"|"horaire";montant:number;created_at:string};
-export type PaiePreparation={base_convenue:"brut"|"net";cnaps:PaieAffiliation;sante:PaieAffiliation;net_convenu:number|null;id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;remuneration_id:string;mode:"mensuel"|"horaire";taux_base:number;minutes_valides:number;primes:number;heures_sup:number;absence:number;indemnites:number;cotisations_salariales:number|null;irsa:number|null;autres_retenues:number|null;cotisations_patronales:number|null;notes:string;base:number;brut:number|null;net_estime:number|null;cout_estime:number|null;statut:"brouillon"|"a_controler";version:number;created_at:string;updated_at:string};
+export type PaiePreparation={echeance_paie:string|null;base_convenue:"brut"|"net";cnaps:PaieAffiliation;sante:PaieAffiliation;net_convenu:number|null;id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;remuneration_id:string;mode:"mensuel"|"horaire";taux_base:number;minutes_valides:number;primes:number;heures_sup:number;absence:number;indemnites:number;cotisations_salariales:number|null;irsa:number|null;autres_retenues:number|null;cotisations_patronales:number|null;notes:string;base:number;brut:number|null;net_estime:number|null;cout_estime:number|null;statut:"brouillon"|"a_controler";version:number;created_at:string;updated_at:string};
 export type PaieStatut={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois_effet:string;type:"cdi"|"independant";created_at:string};
 export type PaiePrestation={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;reference:string;jour:string;echeance:string|null;devise:DeviseCommerciale;montant:number;notes:string;created_at:string};
+export type PaieReglement={id:string;entreprise_id:string;auteur_id:string;preparation_id:string|null;prestation_id:string|null;jour:string;montant:number;devise:DeviseCommerciale;mode:"virement"|"especes"|"carte"|"autre";reference:string;created_at:string};
 export type Database = {
   public: {
     Tables: {
@@ -315,6 +316,7 @@ export type Database = {
       paie_preparations: TableDef<PaiePreparation>;
       paie_statuts: TableDef<PaieStatut>;
       paie_prestations: TableDef<PaiePrestation>;
+      paie_reglements: TableDef<PaieReglement>;
       finance_contrats: TableDef<FinanceContrat>;
       finance_affectations: TableDef<FinanceAffectation>;
       finance_prevision_parametres: TableDef<FinancePrevisionParametres>;
