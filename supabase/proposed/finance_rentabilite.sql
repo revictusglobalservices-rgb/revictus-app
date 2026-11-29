@@ -42,7 +42,7 @@ begin
   n:=(l->>'bps')::int;cid:=(l->>'contrat_id')::uuid;
   if n<1 or n>10000 or cid=any(ids) then raise exception 'Part en double ou non valide';end if;
   ids:=array_append(ids,cid);total:=total+n;
-  if total>10000 then raise exception 'Répartition supérieure à 100 %';end if;
+  if total>10000 then raise exception 'Répartition supérieure à 100 %%';end if;
   select * into c from public.finance_contrats where id=cid and entreprise_id=new.entreprise_id;
   if not found or (e.client_id is not null and e.client_id<>c.client_id) or e.jour<c.debut or (c.fin is not null and e.jour>c.fin) then raise exception 'Contrat incompatible avec l’écriture';end if;
  end loop;
