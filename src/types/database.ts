@@ -296,6 +296,8 @@ export type FinancePart={contrat_id:string;bps:number};
 export type FinanceAffectation={ecriture_id:string;entreprise_id:string;auteur_id:string;parts:FinancePart[];version:number;updated_at:string};
 export type PaieRemuneration={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois_effet:string;mode:"mensuel"|"horaire";montant:number;created_at:string};
 export type PaiePreparation={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;remuneration_id:string;mode:"mensuel"|"horaire";taux_base:number;minutes_valides:number;primes:number;heures_sup:number;absence:number;indemnites:number;cotisations_salariales:number|null;irsa:number|null;autres_retenues:number|null;cotisations_patronales:number|null;notes:string;base:number;brut:number;net_estime:number|null;cout_estime:number|null;statut:"brouillon"|"a_controler";version:number;created_at:string;updated_at:string};
+export type PaieStatut={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois_effet:string;type:"cdi"|"independant";created_at:string};
+export type PaiePrestation={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;reference:string;jour:string;echeance:string|null;devise:DeviseCommerciale;montant:number;notes:string;created_at:string};
 export type Database = {
   public: {
     Tables: {
@@ -310,6 +312,8 @@ export type Database = {
       finance_ecritures: TableDef<FinanceEcriture>;
       paie_remunerations: TableDef<PaieRemuneration>;
       paie_preparations: TableDef<PaiePreparation>;
+      paie_statuts: TableDef<PaieStatut>;
+      paie_prestations: TableDef<PaiePrestation>;
       finance_contrats: TableDef<FinanceContrat>;
       finance_affectations: TableDef<FinanceAffectation>;
       finance_prevision_parametres: TableDef<FinancePrevisionParametres>;

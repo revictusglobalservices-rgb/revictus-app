@@ -85,3 +85,69 @@ begin
 end;$$;
 revoke all on function revictus_private.paie_remuneration_verrouiller() from public,anon,authenticated;
 create trigger paie_remuneration_verrouiller before update on public.paie_remunerations for each row execute function revictus_private.paie_remuneration_verrouiller();
+
+-- Contractual status is explicit, effective by month; no automatic classification.
+create table public.paie_statuts(
+ id uuid primary key default gen_random_uuid(),
+ entreprise_id uuid not null references public.entreprises(id),
+ utilisateur_id uuid not null references public.utilisateurs(id),
+ auteur_id uuid not null references public.utilisateurs(id),
+ mois_effet date not null check(extract(day from mois_effet)=1),
+ type text not null check(type in ('cdi','independant')),
+ created_at timestamptz not null default now(),
+ unique(utilisateur_id,mois_effet)
+);
+create table public.paie_prestations(
+ id uuid primary key default gen_random_uuid(),
+ entreprise_id uuid not null references public.entreprises(id),
+ utilisateur_id uuid not null references public.utilisateurs(id),
+ auteur_id uuid not null references public.utilisateurs(id),
+ mois date not null check(extract(day from mois)=1),
+ reference text not null check(char_length(trim(reference)) between 1 and 150),
+ jour date not null,echeance date,
+ devise text not null check(devise in ('MGA','EUR','USD','CHF','CAD')),
+ montant numeric(18,2) not null check(montant>0),
+ notes text not null default '' check(char_length(notes)<=3000),
+ created_at timestamptz not null default now(),
+ unique(utilisateur_id,reference),
+ check(echeance is null or echeance>=jour)
+);
+alter table public.paie_statuts enable row level security;
+alter table public.paie_prestations enable row level security;
+revoke all on public.paie_statuts,public.paie_prestations from public,anon,authenticated;
+grant select on public.paie_statuts,public.paie_prestations to authenticated;
+grant insert(entreprise_id,utilisateur_id,auteur_id,mois_effet,type),update(type) on public.paie_statuts to authenticated;
+grant insert(entreprise_id,utilisateur_id,auteur_id,mois,reference,jour,echeance,devise,montant,notes) on public.paie_prestations to authenticated;
+create policy paie_statuts_lecture on public.paie_statuts for select to authenticated using(revictus_private.commercial_admin(entreprise_id));
+create policy paie_statuts_creation on public.paie_statuts for insert to authenticated with check(revictus_private.commercial_admin(entreprise_id) and auteur_id=(select auth.uid()));
+create policy paie_statuts_modification on public.paie_statuts for update to authenticated using(revictus_private.commercial_admin(entreprise_id)) with check(revictus_private.commercial_admin(entreprise_id));
+create policy paie_prestations_lecture on public.paie_prestations for select to authenticated using(revictus_private.commercial_admin(entreprise_id));
+create policy paie_prestations_creation on public.paie_prestations for insert to authenticated with check(revictus_private.commercial_admin(entreprise_id) and auteur_id=(select auth.uid()));
+create function revictus_private.paie_statut_verifier() returns trigger language plpgsql set search_path='' as $$
+declare suivant date;
+begin
+ if not revictus_private.commercial_admin(new.entreprise_id) or not exists(select 1 from public.utilisateurs u where u.id=new.utilisateur_id and u.entreprise_id=new.entreprise_id) then raise exception 'Collaborateur non valide';end if;
+ perform pg_advisory_xact_lock(hashtextextended(new.utilisateur_id::text,0));
+ select min(mois_effet) into suivant from public.paie_statuts where utilisateur_id=new.utilisateur_id and entreprise_id=new.entreprise_id and mois_effet>new.mois_effet;
+ if new.type='independant' and exists(select 1 from public.paie_preparations p where p.utilisateur_id=new.utilisateur_id and p.mois>=new.mois_effet and (suivant is null or p.mois<suivant)) then raise exception 'Paie déjà préparée pour cette période';end if;
+ if new.type='cdi' and exists(select 1 from public.paie_prestations p where p.utilisateur_id=new.utilisateur_id and p.mois>=new.mois_effet and (suivant is null or p.mois<suivant)) then raise exception 'Prestation déjà enregistrée pour cette période';end if;
+ return new;
+end;$$;
+revoke all on function revictus_private.paie_statut_verifier() from public,anon,authenticated;
+create trigger paie_statut_verifier before insert or update on public.paie_statuts for each row execute function revictus_private.paie_statut_verifier();
+create function revictus_private.paie_type_verifier() returns trigger language plpgsql set search_path='' as $$
+declare m date;statut text; attendu text;
+begin
+ if not revictus_private.commercial_admin(new.entreprise_id) then raise exception 'Accès refusé';end if;
+ perform pg_advisory_xact_lock(hashtextextended(new.utilisateur_id::text,0));
+ if tg_table_name='paie_remunerations' then m:=new.mois_effet;else m:=new.mois;end if;
+ attendu:=case when tg_table_name='paie_prestations' then 'independant' else 'cdi' end;
+ select type into statut from public.paie_statuts where utilisateur_id=new.utilisateur_id and entreprise_id=new.entreprise_id and mois_effet<=m order by mois_effet desc limit 1;
+ if statut is distinct from attendu then raise exception 'Statut contractuel incompatible ou non renseigné';end if;
+ if tg_table_name='paie_prestations' then if new.jour>(now() at time zone 'Indian/Antananarivo')::date then raise exception 'Date de facture future';end if;end if;
+ return new;
+end;$$;
+revoke all on function revictus_private.paie_type_verifier() from public,anon,authenticated;
+create trigger a_paie_type_verifier before insert or update on public.paie_remunerations for each row execute function revictus_private.paie_type_verifier();
+create trigger a_paie_type_verifier before insert or update on public.paie_preparations for each row execute function revictus_private.paie_type_verifier();
+create trigger a_paie_type_verifier before insert on public.paie_prestations for each row execute function revictus_private.paie_type_verifier();

@@ -12,5 +12,5 @@ export default async function Page(){
   const ids=(data??[]).map(m=>m.id);
   const {data:objectifs,error:objError}=ids.length?await admin.service.from("objectifs_horaires").select("*").in("utilisateur_id",ids).order("date_effet",{ascending:false}):{data:[],error:null};
   if(objError)return <main style={{padding:32}}><h1>Collaborateurs</h1><p>Impossible de charger les objectifs horaires.</p></main>;
-  return <CollaborateursPanel objectifs={objectifs??[]} membres={data??[]} statutsActifs={process.env.REVICTUS_STATUTS_ENABLED==="true"}/>;
+  return <><div style={{padding:"18px 24px 0"}}><a href="/manager/paie?vue=statuts" style={{color:"var(--navy)",fontWeight:600}}>Gérer les statuts contractuels : CDI / indépendant →</a></div><CollaborateursPanel objectifs={objectifs??[]} membres={data??[]} statutsActifs={process.env.REVICTUS_STATUTS_ENABLED==="true"}/></>;
 }
