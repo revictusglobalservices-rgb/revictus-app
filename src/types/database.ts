@@ -289,6 +289,8 @@ export type CommercialReglement={id:string;entreprise_id:string;facture_id:strin
 export type FinanceCompte={entreprise_id:string;code:string;libelle:string;devise:DeviseCommerciale|null;created_at:string};
 export type FinanceLigne={compte:string;debit:number;credit:number};
 export type FinanceEcriture={id:string;entreprise_id:string;auteur_id:string;jour:string;journal:"VE"|"AC"|"BQ"|"CA"|"OD";libelle:string;devise:DeviseCommerciale;montant_devise:number;taux:number;source_type:"manuel"|"facture"|"avoir"|"reglement";source_id:string|null;facture_id:string|null;client_id:string|null;compte_debit:string|null;compte_credit:string|null;compte_tresorerie:string|null;lignes:FinanceLigne[];total_debit:number;total_credit:number;created_at:string};
+export type FinancePrevisionParametres={entreprise_id:string;solde_initial:number;date_solde:string;taux_eur:number|null;taux_usd:number|null;taux_chf:number|null;taux_cad:number|null;updated_at:string};
+export type FinancePrevision={id:string;entreprise_id:string;auteur_id:string;libelle:string;sens:"entree"|"sortie";categorie:"contrat"|"salaires"|"charges"|"investissement"|"autre";jour:string;recurrence:"unique"|"mensuelle";fin:string|null;devise:DeviseCommerciale;montant:number;variable:boolean;simulation:boolean;actif:boolean;created_at:string};
 export type Database = {
   public: {
     Tables: {
@@ -301,6 +303,8 @@ export type Database = {
       commercial_reglements: TableDef<CommercialReglement>;
       finance_comptes: TableDef<FinanceCompte>;
       finance_ecritures: TableDef<FinanceEcriture>;
+      finance_prevision_parametres: TableDef<FinancePrevisionParametres>;
+      finance_previsions: TableDef<FinancePrevision>;
       rapports_activite: TableDef<RapportActivite>;
       rapports_activite_historique: TableDef<RapportHistorique>;
       acces_clients: TableDef<AccesClient>;
