@@ -1,0 +1,20 @@
+import {createClient} from "@/lib/supabase/server";
+import {redirect,notFound} from "next/navigation";
+import PrintPaie from "@/components/PrintPaie";
+export const dynamic="force-dynamic";
+const fmt=(n:number|null|undefined)=>n==null?"Non renseigné":new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(Number(n))+" Ar";
+const affiliation=(v:string)=>v==="affilie"?"Affilié":v==="non_affilie"?"Non affilié — à régulariser":"À vérifier";
+export default async function Page({params}:{params:{id:string}}){
+ const s=createClient(),{data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+ const {data:p}=await s.from("utilisateurs").select("id,role,entreprise_id,statut,deleted_at").eq("id",user.id).single();if(!p||p.role!=="admin"||p.statut!=="actif"||p.deleted_at)redirect("/dashboard");
+ const {data:d}=await s.from("paie_preparations").select("*").eq("entreprise_id",p.entreprise_id).eq("id",params.id).maybeSingle();if(!d)notFound();
+ const [{data:u},{data:e}]=await Promise.all([s.from("utilisateurs").select("nom").eq("id",d.utilisateur_id).eq("entreprise_id",p.entreprise_id).maybeSingle(),s.from("commercial_parametres").select("nom,adresse,logo,rcs,nif,stat").eq("entreprise_id",p.entreprise_id).maybeSingle()]);
+ const rows:[string,number|null][]=[["Base "+d.base_convenue,d.base],["Primes",d.primes],["Heures supplémentaires",d.heures_sup],["Indemnités incluses",d.indemnites],["Déduction absences",-Number(d.absence)],["Net cible",d.net_convenu],["Brut estimé",d.brut],["Cotisations salariales",d.cotisations_salariales],["IRSA",d.irsa],["Autres retenues",d.autres_retenues],["Net estimé contrôlé",d.net_estime],["Cotisations patronales",d.cotisations_patronales],["Coût employeur estimé",d.cout_estime]];
+ return <main style={{padding:24}}><PrintPaie/><article id="paie-print" style={{background:"white",maxWidth:800,margin:"auto",padding:"40px 46px",color:"#263b51",fontFamily:"Arial,sans-serif",fontSize:13,lineHeight:1.5}}>
+ <header style={{display:"flex",justifyContent:"space-between",alignItems:"start",marginBottom:30}}>{e?.logo?<img src={e.logo} alt="Revictus" style={{width:108,maxHeight:75,objectFit:"contain"}}/>:<strong>REVICTUS</strong>}<div style={{textAlign:"right"}}><h1 style={{margin:0,fontWeight:400,fontFamily:"Georgia,serif",fontSize:30}}>Préparation de paie</h1><p style={{color:"#95631d",fontWeight:700}}>BROUILLON · NON OFFICIEL</p><p>Période : {d.mois.slice(0,7)}</p></div></header>
+ <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:24,marginBottom:24}}><div><strong>{e?.nom??"Revictus Global Services"}</strong><div style={{whiteSpace:"pre-wrap"}}>{e?.adresse}</div></div><div><strong>{u?.nom??"Collaborateur"}</strong><div>Salarié CDI · {d.mode==="mensuel"?"Mensuel":"Horaire"}</div><div>Base convenue : {d.base_convenue}</div><div>Minutes validées : {d.minutes_valides}</div></div></div>
+ <p style={{padding:10,background:"#fff4dd",borderRadius:6}}>CNaPS : {affiliation(d.cnaps)} · Santé au travail : {affiliation(d.sante)}. Les cotisations doivent être vérifiées. Ce document ne constitue pas un bulletin de paie officiel ni une preuve de paiement.</p>
+ <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr style={{background:"#eaf0f4"}}><th style={{padding:10,textAlign:"left"}}>Élément</th><th style={{padding:10,textAlign:"right"}}>Montant MGA</th></tr></thead><tbody>{rows.filter(([l])=>l!=="Net cible"||d.base_convenue==="net").map(([l,v])=><tr key={l} style={{background:l==="Net estimé contrôlé"?"#eaf0f4":undefined,fontWeight:l==="Net estimé contrôlé"?700:400}}><td style={{padding:8,borderBottom:"1px solid #e4eaf0"}}>{l}</td><td style={{padding:8,borderBottom:"1px solid #e4eaf0",textAlign:"right"}}>{fmt(v)}</td></tr>)}</tbody></table>
+ {d.notes&&<p style={{whiteSpace:"pre-wrap",marginTop:24}}>Notes : {d.notes}</p>}
+ <footer style={{marginTop:30,borderTop:"1px solid #dce4eb",paddingTop:12,color:"#6a7d8e",fontSize:11}}>Document interne de travail — version {d.version}. À contrôler avec le comptable.</footer></article></main>;
+}
