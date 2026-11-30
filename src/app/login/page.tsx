@@ -2,6 +2,7 @@
 
 // Méthodes de connexion validées (section 3) : e-mail/mot de passe + Google/Microsoft SSO.
 import { useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -27,7 +28,8 @@ export default function LoginPage() {
 
   return (
     <main style={{ maxWidth: 380, margin: "80px auto", padding: "0 20px" }}>
-      <h1 style={{ color: "var(--navy)" }}>Revictus</h1>
+      <BrandLogo className="rev-login-logo"/>
+      <h1 style={{ color: "var(--navy)" }}>Connexion</h1>
       <p style={{ color: "var(--ink-2)" }}>Connexion à votre espace.</p>
 
       <form onSubmit={handlePasswordLogin} className="card" style={{ display: "grid", gap: 12 }}>
