@@ -219,7 +219,7 @@ export default function NotificationsBell({ currentUserId }: { currentUserId: st
       {ouvert && (
         <>
           <div style={{ position: "fixed", inset: 0, zIndex: 10 }} onClick={() => setOuvert(false)} />
-          <div
+          <div className="rev-notifications-menu"
             style={{
               position: "absolute",
               right: 0,
