@@ -111,6 +111,7 @@ export default function Sidebar({ nom, role }: { nom: string; role: RoleUtilisat
     ...(role === "admin" ? [{ href: "/manager/contrats", label: "Contrats clients", icone: <IconePlanningEquipe /> }] : []),
     ...(role === "admin" ? [{ href: "/manager/finance", label: "Finance & comptabilité", icone: <IconePerformances /> }] : []),
     ...(role === "admin" ? [{ href: "/manager/paie", label: "Paie & rémunérations", icone: <IconePlanningEquipe /> }] : []),
+    ...(role === "admin" ? [{ href: "/manager/reporting", label: "Reporting global", icone: <IconePerformances /> }] : []),
     { href: "/corrections", label: "Corrections", icone: <IconeCorrections /> },
     { href: "/idees", label: "Boîte à idées", icone: <IconeIdee /> },
   ];
