@@ -118,8 +118,10 @@ a { color: inherit; }
  .rev-content label {min-width:0;max-width:100%}
  .rev-content [style*="grid-template-columns: repeat(auto-fit"] {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))!important}
  .rev-content [style*="overflow-x: auto"] {max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
- .rev-content table {display:block;max-width:100%;min-width:0!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
- .rev-content table th,.rev-content table td {min-width:80px;overflow-wrap:anywhere}
+ .rev-content table {display:block;width:100%;max-width:100%;min-width:0!important;overflow-x:auto;table-layout:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+ .rev-content table th,.rev-content table td {min-width:112px;overflow-wrap:normal;word-break:normal}
+ .rev-content table:has(tr>:nth-child(4)) :is(th,td):first-child {min-width:190px}
+ .rev-content table:has(tr>:nth-child(4)) :is(th,td):last-child {min-width:132px}
  .rev-content .rev-wide-planning {grid-template-columns:repeat(7,minmax(110px,1fr))!important;overflow-x:auto;padding-bottom:7px}
  .rev-content .rev-kalender-scroll {overflow-x:auto;max-width:100%}
  .rev-content .rev-kalender-scroll>div {min-width:560px}
@@ -220,3 +222,57 @@ a { color: inherit; }
 .rev-pointage-popover section>span[style*="font-size: 40px"]{font-size:26px!important}
 .rev-pointage-popover button{max-width:100%;font-size:12px!important;padding:8px!important;min-height:32px}
 .rev-pointage-popover>a{display:block;text-align:center;margin-top:9px;padding:8px 3px;color:var(--navy);text-decoration:none;font-weight:650;border-top:1px solid var(--border)}
+
+/* Ergonomie mobile : préserver les colonnes, et les convertir en fiches
+   lorsque le tableau représente des personnes. Aucun changement desktop. */
+@media(max-width:900px){
+ .rev-quick-nav {align-items:stretch;min-height:68px}
+ .rev-quick-nav a,.rev-quick-nav button {display:grid;grid-template-rows:22px 27px;align-content:start;align-items:center;justify-items:center;gap:4px;padding:6px 2px;min-height:59px}
+ .rev-quick-nav svg {display:block;width:21px;height:21px;align-self:start;flex-shrink:0}
+ .rev-quick-nav span {display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:27px;line-height:1.12;text-align:center;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:11px}
+ .rev-content {padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+ .rev-content :is(main,section,article,aside,form)>* {min-width:0}
+ .rev-content [style*="display: grid"]>* {min-width:0}
+ .rev-content [style*="overflow-x: auto"] {max-width:100%;min-width:0;overscroll-behavior-inline:contain}
+ .rev-content table td :is(button,a) {word-break:normal;overflow-wrap:normal}
+ .rev-content .rev-mobile-records {display:block;width:100%;min-width:0!important;overflow:visible}
+ .rev-content .rev-mobile-records thead {display:none}
+ .rev-content .rev-mobile-records tbody {display:grid;gap:12px;width:100%;min-width:0}
+ .rev-content .rev-mobile-records tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px;background:white;border:1px solid var(--border)!important;border-radius:12px;box-shadow:var(--card-shadow)}
+ .rev-content .rev-mobile-records td {display:block;min-width:0!important;width:auto!important;max-width:100%;padding:0!important;border:0!important;white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:13px;line-height:1.45}
+ .rev-content .rev-mobile-records td[data-label]::before {content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+ .rev-content .rev-mobile-records .rev-record-identity {grid-column:1/-1;padding-bottom:10px!important;border-bottom:1px solid var(--border)!important}
+ .rev-record-identity>div {min-width:0}
+ .rev-record-identity .rev-record-name {flex:1;min-width:0;overflow-wrap:anywhere}
+ .rev-record-name strong {display:block;font-size:14px;color:var(--navy);line-height:1.35}
+ .rev-record-name>div {margin-top:3px;line-height:1.4;word-break:normal}
+ .rev-content .rev-mobile-records .rev-record-actions {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:9px!important;border-top:1px solid var(--border)!important}
+ .rev-content .rev-mobile-records .rev-record-actions::before {flex-basis:100%;margin:0}
+ .rev-content .rev-record-actions button {margin:0!important;min-height:38px;padding:8px 10px!important;font-size:12px!important;flex:0 1 auto;text-align:center}
+ .rev-content .rev-record-actions a {display:inline-flex;align-items:center;padding:8px 10px;min-height:38px;text-decoration:none;border:1px solid var(--border);border-radius:8px;font-size:12px}
+ .rev-member-filters {width:100%;flex-wrap:wrap}
+ .rev-member-filters input {flex:1 1 135px;width:0!important}
+ .rev-member-filters select {flex:0 1 120px;max-width:100%;width:120px!important}
+ .rev-content .rev-presence-records .rev-record-identity a,.rev-content .rev-presence-records .rev-record-identity strong {min-width:0;overflow-wrap:anywhere;line-height:1.4}
+ .rev-content .rev-mobile-records .badge {max-width:100%;white-space:normal}
+ .rev-content .rev-mobile-kpis {grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important}
+ .rev-pointage-popover {max-height:min(58dvh,460px)}
+}
+@media(max-width:600px){
+ .rev-launcher-logo{display:none} /* Logo déjà présent dans l’en-tête mobile. */
+ .rev-launcher-intro{padding-top:4px}
+ .rev-content [style*="grid-template-columns: minmax(0"] {grid-template-columns:minmax(0,1fr)!important}
+ .rev-content [style*="grid-template-columns: repeat(auto-fit"]:not(.rev-mobile-kpis) {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}
+ .rev-content form [style*="grid-template-columns"]:not(.rev-wide-planning){grid-template-columns:minmax(0,1fr)!important}
+ .rev-content .rev-mobile-kpis {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .rev-content .rev-mobile-kpis>.card-2 {min-width:0;overflow-wrap:break-word}
+ .rev-content .rev-mobile-kpis>.card-2>span {flex-shrink:0}
+ .rev-app-tile {padding:15px;gap:10px}
+}
+@media(max-width:350px){
+ .rev-content .rev-mobile-kpis {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .rev-content .rev-mobile-kpis>.card-2{padding:10px!important;gap:7px!important}
+ .rev-quick-nav{gap:1px;padding-left:2px;padding-right:2px}
+ .rev-quick-nav span{font-size:10px}
+ .rev-member-filters select{flex:1 1 100px}
+}
