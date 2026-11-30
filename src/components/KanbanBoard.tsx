@@ -17,13 +17,14 @@
 // image en pièce jointe, la première sert de couverture sur la carte, façon
 // Trello (0019_kanban_pieces_jointes.sql pour le détail/aperçu en grand).
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import TeamAvatar from "@/components/TeamAvatar";
 import { useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { ClientKanban, ColonneKanban, EspaceTache, PrioriteTache, RoleUtilisateur, Tache } from "@/types/database";
 import TacheDetail from "./TacheDetail";
 import GestionColonnes from "./GestionColonnes";
 
-type Membre = { id: string; nom: string };
+type Membre = { id: string; nom: string; photo_url?: string | null };
 
 const PRIORITE_LABEL: Record<PrioriteTache, string> = {
   urgent: "Urgent",
@@ -169,7 +170,7 @@ export default function KanbanBoard({
 
     const [{ data: cols, error: colErr }, { data: users }] = await Promise.all([
       supabase.from("colonnes_kanban").select("*").order("ordre", { ascending: true }),
-      supabase.from("utilisateurs").select("id, nom"),
+      supabase.from("utilisateurs").select("id, nom, photo_url"),
     ]);
 
     if (colErr) {
@@ -535,7 +536,7 @@ export default function KanbanBoard({
                       )}
                     </div>
                     {tache.assigne_id && (
-                      <div style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 6 }}>{nomMembre(tache.assigne_id)}</div>
+                      <div style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 6, display:"flex",alignItems:"center",gap:6 }}><TeamAvatar nom={nomMembre(tache.assigne_id)??"Collaborateur"} photo={membres.find(m=>m.id===tache.assigne_id)?.photo_url} size={24}/>{nomMembre(tache.assigne_id)}</div>
                     )}
                     <label className="rev-mobile-only" style={{marginTop:10,fontSize:12}} onClick={e=>e.stopPropagation()}>Déplacer vers<select aria-label={"Déplacer "+tache.titre} value={tache.colonne_id??""} style={{width:"100%",marginTop:4,padding:6,border:"1px solid var(--border)",borderRadius:6,background:"white"}} onChange={e=>{const c=colonnes.find(x=>x.id===e.target.value);if(c)void deposerTache(c,tache.id)}}>{!tache.colonne_id&&<option value="">Choisir une colonne</option>}{colonnes.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}</select></label>
                   </div>
