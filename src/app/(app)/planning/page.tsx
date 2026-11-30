@@ -159,7 +159,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: { v
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 10 }}>
+          <div className="rev-wide-planning" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 10 }}>
             {jours.map((d) => {
               const iso = versISO(d);
               const estAujourdhui = versISO(aujourdhui) === iso;
