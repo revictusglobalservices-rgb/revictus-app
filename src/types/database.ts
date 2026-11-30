@@ -300,7 +300,7 @@ export type PaiePreparation={echeance_paie:string|null;base_convenue:"brut"|"net
 export type PaieStatut={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois_effet:string;type:"cdi"|"independant";created_at:string};
 export type PaiePrestation={id:string;entreprise_id:string;utilisateur_id:string;auteur_id:string;mois:string;reference:string;jour:string;echeance:string|null;devise:DeviseCommerciale;montant:number;notes:string;created_at:string};
 export type PaieReglement={id:string;entreprise_id:string;auteur_id:string;preparation_id:string|null;prestation_id:string|null;jour:string;montant:number;devise:DeviseCommerciale;mode:"virement"|"especes"|"carte"|"autre";reference:string;created_at:string};
-export type CrmProspect={id:string;entreprise_id:string;auteur_id:string;nom:string;contact:string;email:string;ville:string;secteur:string;source:string;service:string;responsable:string;stage:"À prospecter"|"Contacté"|"Qualifié"|"Rendez-vous"|"Proposition"|"Gagné"|"Perdu";montant:number;devise:string;note:string;created_at:string};
+export type CrmProspect={id:string;client_id:string|null;entreprise_id:string;auteur_id:string;nom:string;contact:string;email:string;ville:string;secteur:string;source:string;service:string;responsable:string;stage:"À prospecter"|"Contacté"|"Qualifié"|"Rendez-vous"|"Proposition"|"Gagné"|"Perdu";montant:number;devise:string;note:string;created_at:string};
 export type CrmActivite={id:string;entreprise_id:string;auteur_id:string;pid:string;type:string;objet:string;date:string;done:boolean;created_at:string};
 export type Database = {
   public: {
@@ -347,6 +347,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      crm_convertir: { Args:{p_id:string;p_adresse:string;p_pays:string}; Returns:string };
       pointer_arrivee: { Args: { p_date: string }; Returns: Pointage };
       pointer_depart: { Args: { p_id: string }; Returns: Pointage };
       demarrer_pause: { Args: { p_pointage_id: string; p_type: TypePause }; Returns: Pause };
