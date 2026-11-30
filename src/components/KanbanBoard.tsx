@@ -287,9 +287,10 @@ export default function KanbanBoard({
     if (searchParams.get("tache")) router.replace("/kanban");
   }
 
-  async function deposerTache(colonneCible: ColonneKanban) {
-    if (!dragTacheId) return;
-    const tache = taches.find((t) => t.id === dragTacheId);
+  async function deposerTache(colonneCible: ColonneKanban, id?: string) {
+    const cible = id ?? dragTacheId;
+    if (!cible) return;
+    const tache = taches.find((t) => t.id === cible);
     setDragTacheId(null);
     if (!tache || tache.colonne_id === colonneCible.id) return;
 
@@ -447,7 +448,7 @@ export default function KanbanBoard({
         <label><input type="checkbox" checked={filtreRetard} onChange={e=>setFiltreRetard(e.target.checked)}/> En retard</label>
         {role !== "collaborateur" && <a href="/manager/clients">Gérer les clients et accès →</a>}
       </div>
-      <div style={{ display: "flex", gap: 16, overflowX: "auto", alignItems: "flex-start" }}>
+      <div className="rev-kanban-scroll" style={{ display: "flex", gap: 16, overflowX: "auto", alignItems: "flex-start" }}>
         {colonnes.map((colonne) => (
           <div
             key={colonne.id}
@@ -536,6 +537,7 @@ export default function KanbanBoard({
                     {tache.assigne_id && (
                       <div style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 6 }}>{nomMembre(tache.assigne_id)}</div>
                     )}
+                    <label className="rev-mobile-only" style={{marginTop:10,fontSize:12}} onClick={e=>e.stopPropagation()}>Déplacer vers<select aria-label={"Déplacer "+tache.titre} value={tache.colonne_id??""} style={{width:"100%",marginTop:4,padding:6,border:"1px solid var(--border)",borderRadius:6,background:"white"}} onChange={e=>{const c=colonnes.find(x=>x.id===e.target.value);if(c)void deposerTache(c,tache.id)}}>{!tache.colonne_id&&<option value="">Choisir une colonne</option>}{colonnes.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}</select></label>
                   </div>
                 );
               })}
