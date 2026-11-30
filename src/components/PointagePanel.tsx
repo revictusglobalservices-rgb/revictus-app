@@ -286,7 +286,7 @@ export default function PointagePanel({
       )}
 
       <section className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: compact?8:16, padding: compact?10:32 }}>
-        {compact&&<span className={"badge "+(pointage?.statut==="ouvert"&&!pauseActive?"badge-normal":"badge-important")}>{pointage?.statut==="ouvert"&&!pauseActive?"Online":pauseActive?"En pause · Offline":"Offline"}</span>    
+        {compact&&<span className={"badge "+(pointage?.statut==="ouvert"&&!pauseActive?"badge-normal":"badge-important")}>{pointage?.statut==="ouvert"&&!pauseActive?"Online":pauseActive?"En pause · Offline":"Offline"}</span>}
         {!pointage ? (
           <>
             <p style={{ color: "var(--ink-2)", fontSize: 14 }}>Tu n&apos;as pas encore pointé aujourd&apos;hui.</p>
