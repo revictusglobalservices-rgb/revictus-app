@@ -138,3 +138,58 @@ a { color: inherit; }
  .rev-header-actions>a {max-width:112px}
 }
 @media print {.rev-sidebar-frame,.rev-topbar,.rev-overlay,.rev-quick-nav{display:none!important}.rev-content{padding:0!important;overflow:visible!important}}
+
+/* Navigation par applications et accueil de travail */
+.rev-module-sidebar {width:232px;display:flex;flex-direction:column;min-height:100vh;background:var(--sidebar-bg);color:var(--sidebar-text)}
+.rev-sidebar-brand {padding:22px 18px;border-bottom:1px solid var(--sidebar-border);display:flex;flex-direction:column;gap:4px}
+.rev-sidebar-brand>a {color:#fff;font-size:19px;font-weight:750;text-decoration:none;letter-spacing:.2px}
+.rev-sidebar-brand>small {font-size:11px;color:#9eacc1}
+.rev-module-nav {padding:13px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.rev-module-caption {padding:12px 10px 4px;font-size:10px;color:#8797ae;letter-spacing:1px;font-weight:700}
+.rev-module-toggle,.rev-module-home {display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:8px;color:#adbbcd;background:transparent;font:inherit;font-size:13px;font-weight:600;text-decoration:none;text-align:left;cursor:pointer;min-height:44px}
+.rev-module-toggle>svg,.rev-module-home>svg {flex-shrink:0}
+.rev-module-toggle>span:nth-child(2) {flex:1}
+.rev-module-toggle:hover,.rev-module-home:hover {background:var(--sidebar-bg-hover);color:#fff}
+.rev-module-active {background:#26364d!important;color:#fff!important}
+.rev-module-chevron {font-size:20px;line-height:1;transition:transform .12s}
+.rev-chevron-open {transform:rotate(90deg)}
+.rev-module-children {display:flex;flex-direction:column;margin:3px 0 5px 19px;padding-left:11px;border-left:1px solid #3b4b62;gap:2px}
+.rev-module-children>a {padding:8px 7px;color:#a8b6c9;font-size:12px;line-height:1.4;text-decoration:none;border-radius:6px}
+.rev-module-children>a:hover,.rev-module-children>.rev-child-active {background:#ffffff13;color:white}
+.rev-sidebar-profile {border-top:1px solid var(--sidebar-border);padding:14px 12px;display:flex;flex-direction:column;gap:11px}
+.rev-sidebar-profile>div {display:flex;gap:9px;align-items:center;color:#fff;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.rev-avatar {width:28px;height:28px;border-radius:50%;background:#607890;display:grid;place-items:center;flex-shrink:0;font-weight:700;color:white}
+.rev-sidebar-profile button {background:transparent;color:var(--sidebar-text);border:1px solid var(--sidebar-border);border-radius:6px;min-height:34px;cursor:pointer}
+.rev-desktop-brand {display:none}
+.rev-brand-home {text-decoration:none;color:var(--navy);font-weight:650}
+.rev-launcher {max-width:1260px;margin:0 auto;padding:48px 36px 32px}
+.rev-launcher-intro {margin-bottom:32px}
+.rev-launcher-kicker {font-size:11px;letter-spacing:1.5px;color:#64748b;font-weight:700}
+.rev-launcher-intro h1 {font-size:35px;color:var(--navy);margin:10px 0}
+.rev-launcher-intro p {color:#64748b;margin:0;line-height:1.5}
+.rev-launcher-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px}
+.rev-app-tile {display:flex;flex-direction:column;gap:16px;min-height:175px;position:relative;padding:22px;text-decoration:none;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:var(--card-shadow);transition:box-shadow .15s,border .15s,transform .15s;min-width:0}
+.rev-app-tile:hover {border-color:#9aafc4;box-shadow:0 6px 18px #1f3a5f13;transform:translateY(-2px)}
+.rev-app-icon {width:54px;height:54px;border-radius:13px;display:grid;place-items:center;color:white;flex-shrink:0}
+.rev-app-tile h2 {font-size:17px;color:var(--navy);margin:0 0 7px}
+.rev-app-tile p {font-size:13px;line-height:1.45;color:#64748b;margin:0;max-width:95%}
+.rev-app-arrow {position:absolute;top:24px;right:20px;color:#7890a8;font-size:19px}
+.rev-launcher-footer {text-align:center;margin:36px 0 0;font-size:11px;color:#8090a5;letter-spacing:1px}
+.rev-demo-note {margin-top:12px!important;font-size:12px}
+@media(min-width:901px){
+ .rev-sidebar-frame.rev-desktop-hidden {display:none}
+ .rev-topbar {justify-content:space-between}
+ .rev-desktop-brand {display:flex;gap:15px;align-items:center}
+ .rev-desktop-menu {display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--navy);cursor:pointer}
+}
+@media(max-width:900px){
+ .rev-module-sidebar {width:100%;min-height:100dvh}
+ .rev-sidebar-brand {padding-right:55px}
+ .rev-launcher-intro {margin-bottom:22px}
+ .rev-launcher-grid {gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+ .rev-app-tile {min-height:156px;padding:16px;gap:12px}
+ .rev-app-icon {width:46px;height:46px;border-radius:11px}
+ .rev-app-tile h2 {font-size:15px}
+ .rev-app-tile p {font-size:12px}
+ .rev-app-arrow {top:17px;right:13px}
+}
