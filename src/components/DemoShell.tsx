@@ -1,0 +1,4 @@
+import type {ReactNode} from "react";
+import ResponsiveShell from "@/components/ResponsiveShell";
+const links=[{href:"/demo-mobile",label:"Accueil"},{href:"/demo-crm",label:"CRM · Prospection"},{href:"/demo-contrats",label:"Contrats clients"},{href:"/demo-reporting",label:"Reporting global"}];
+export default function DemoShell({children}:{children:ReactNode}){return <ResponsiveShell sidebar={<aside className="rev-demo-sidebar"><strong>Revictus</strong><p>Version de test</p><nav>{links.map(l=><a key={l.href} href={l.href}>{l.label}</a>)}</nav></aside>} actions={<span style={{fontSize:12,color:"var(--ink-2)"}}>Démonstration</span>} quick={[{href:"/demo-mobile",label:"Accueil",icon:"home"},{href:"/demo-crm",label:"CRM",icon:"board"},{href:"/demo-contrats",label:"Contrats",icon:"file"},{href:"/demo-reporting",label:"Reporting",icon:"report"}]}>{children}</ResponsiveShell>}
