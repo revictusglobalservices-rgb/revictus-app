@@ -72,3 +72,69 @@ a { color: inherit; }
 .badge-important { background: var(--important-bg); color: var(--important); }
 .badge-normal { background: var(--normal-bg); color: var(--normal); }
 .badge-accent { background: var(--accent-2-bg); color: var(--accent-2); }
+
+/* Application responsive : structure partagée, sans changement des données ni des droits. */
+.rev-shell {display:flex;min-height:100vh;background:var(--app-bg)}
+.rev-sidebar-frame {width:232px;flex-shrink:0;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow-y:auto;background:var(--sidebar-bg)}
+.rev-sidebar-frame>aside {position:relative!important;min-height:100vh!important}
+.rev-shell-main {flex:1;display:flex;flex-direction:column;min-width:0;max-width:100%}
+.rev-topbar {height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border)}
+.rev-header-actions {display:flex;align-items:center;gap:8px;min-width:0}
+.rev-content {flex:1;min-width:0;max-width:100%}
+.rev-mobile-brand,.rev-menu-button,.rev-drawer-close,.rev-overlay,.rev-quick-nav,.rev-mobile-only {display:none}
+.rev-demo-sidebar {width:232px;min-height:100vh;background:var(--sidebar-bg);color:var(--sidebar-text);padding:22px 12px}
+.rev-demo-sidebar strong {color:white;padding:0 8px}
+.rev-demo-sidebar a {display:block;padding:12px 10px;border-radius:7px;text-decoration:none;color:var(--sidebar-text-active)}
+.rev-demo-sidebar p {font-size:12px;padding:0 8px;color:var(--sidebar-text)}
+.rev-shell :focus-visible {outline:2px solid #3b82f6;outline-offset:3px}
+@media (max-width:900px) {
+ .rev-shell {display:block;min-height:100dvh}
+ .rev-shell-main {width:100%;max-width:100%}
+ .rev-sidebar-frame {display:none;position:fixed;inset:0 auto 0 0;width:min(300px,88vw);max-height:100dvh;overflow-y:auto;z-index:1002;box-shadow:8px 0 32px #0f1b2e44;overscroll-behavior:contain}
+ .rev-sidebar-frame.rev-drawer-open {display:block}
+ .rev-sidebar-frame>aside,.rev-demo-sidebar {width:100%!important;min-height:100dvh!important}
+ .rev-sidebar-frame>aside>div:first-child,.rev-demo-sidebar {padding-right:52px!important}
+ .rev-drawer-close {display:grid;place-items:center;position:absolute;right:10px;top:12px;z-index:1003;width:40px;height:40px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff12;color:white;font-size:27px;cursor:pointer}
+ .rev-overlay {display:block;position:fixed;inset:0;z-index:1001;border:0;background:rgba(15,27,46,.55);cursor:pointer}
+ .rev-topbar {height:auto;min-height:58px;position:sticky;top:0;z-index:30;padding:8px 12px;justify-content:space-between;gap:10px}
+ .rev-mobile-brand {display:flex;align-items:center;gap:9px;color:var(--navy);flex-shrink:0;font-size:17px}
+ .rev-menu-button {display:grid;place-items:center;width:42px;height:42px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--navy);cursor:pointer}
+ .rev-header-actions {justify-content:flex-end;gap:6px}
+ .rev-header-actions>a {font-size:11px!important;line-height:1.2;max-width:145px;margin-right:0!important;overflow-wrap:anywhere}
+ .rev-content {padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));min-width:0;max-width:100%;overflow-x:clip}
+ .rev-quick-nav {display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;align-items:stretch;justify-content:space-around;gap:2px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px #0f1b2e0a}
+ .rev-quick-nav a,.rev-quick-nav button {display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;border:0;background:transparent;color:#5b6a80;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer;border-radius:8px;padding:5px 2px}
+ .rev-quick-nav .rev-quick-active {background:#e8f0fa;color:var(--navy)}
+ .rev-content main {padding:18px 14px!important;margin:0 auto!important;max-width:100%!important;min-width:0!important}
+ .rev-content h1 {font-size:25px!important;line-height:1.18;overflow-wrap:anywhere}
+ .rev-content h2 {overflow-wrap:anywhere}
+ .rev-content .card,.rev-content .card-2 {padding:15px!important;min-width:0;max-width:100%}
+ .rev-content img {max-width:100%;height:auto}
+ .rev-content input:not([type="checkbox"]):not([type="radio"]),.rev-content select,.rev-content textarea {font-size:16px!important;max-width:100%;min-width:0;min-height:40px}
+ .rev-content input[type="file"] {max-width:100%;min-width:0}
+ .rev-content button,.rev-content a[role="button"] {min-height:40px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .rev-content button:disabled {opacity:.65}
+ .rev-content form {min-width:0;max-width:100%}
+ .rev-content label {min-width:0;max-width:100%}
+ .rev-content [style*="grid-template-columns: repeat(auto-fit"] {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))!important}
+ .rev-content [style*="overflow-x: auto"] {max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+ .rev-content table {display:block;max-width:100%;min-width:0!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .rev-content table th,.rev-content table td {min-width:80px;overflow-wrap:anywhere}
+ .rev-content .rev-wide-planning {grid-template-columns:repeat(7,minmax(110px,1fr))!important;overflow-x:auto;padding-bottom:7px}
+ .rev-content .rev-kalender-scroll {overflow-x:auto;max-width:100%}
+ .rev-content .rev-kalender-scroll>div {min-width:560px}
+ .rev-content .rev-kanban-scroll {scroll-snap-type:x proximity;padding-bottom:12px}
+ .rev-content .rev-kanban-scroll>div,.rev-content .rev-kanban-scroll>section {scroll-snap-align:start}
+ .rev-mobile-only {display:block}
+ .rev-notifications-menu {width:min(320px,calc(100vw - 24px))!important;max-height:65dvh!important}
+}
+@media (max-width:520px) {
+ .rev-content main {padding:16px 11px!important}
+ .rev-content .card,.rev-content .card-2 {padding:13px!important}
+ .rev-content [style*="grid-template-columns: 1fr 1fr"],.rev-content [style*="grid-template-columns: repeat(2, 1fr)"] {grid-template-columns:1fr!important}
+ .rev-content [style*="justify-content: space-between"] {flex-wrap:wrap}
+ .rev-content form>label {max-width:100%}
+ .rev-content .rev-kanban-scroll>div {flex-basis:min(280px,82vw)!important}
+ .rev-header-actions>a {max-width:112px}
+}
+@media print {.rev-sidebar-frame,.rev-topbar,.rev-overlay,.rev-quick-nav{display:none!important}.rev-content{padding:0!important;overflow:visible!important}}
