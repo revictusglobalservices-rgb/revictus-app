@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import NotificationsBell from "@/components/NotificationsBell";
+import CrmRappel from "@/components/CrmRappel";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
@@ -36,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             borderBottom: "1px solid var(--border)",
           }}
         >
+          {profil.role==="admin"&&profil.statut==="actif"&&process.env.VERCEL_ENV==="production"&&<CrmRappel/>}
           <NotificationsBell currentUserId={user.id} />
         </header>
         <div style={{ flex: 1 }}>{children}</div>
