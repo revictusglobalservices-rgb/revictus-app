@@ -116,8 +116,8 @@ a { color: inherit; }
  .rev-content button:disabled {opacity:.65}
  .rev-content form {min-width:0;max-width:100%}
  .rev-content label {min-width:0;max-width:100%}
- .rev-content [style*="grid-template-columns: repeat(auto-fit"] {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))!important}
- .rev-content [style*="overflow-x: auto"] {max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+ .rev-content :is([style*="grid-template-columns: repeat(auto-fit"],[style*="grid-template-columns:repeat(auto-fit"]) {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))!important}
+ .rev-content :is([style*="overflow-x: auto"],[style*="overflow-x:auto"]) {max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
  .rev-content table {display:block;width:100%;max-width:100%;min-width:0!important;overflow-x:auto;table-layout:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
  .rev-content table th,.rev-content table td {min-width:112px;overflow-wrap:normal;word-break:normal}
  .rev-content table:has(tr>:nth-child(4)) :is(th,td):first-child {min-width:190px}
@@ -133,8 +133,8 @@ a { color: inherit; }
 @media (max-width:520px) {
  .rev-content main {padding:16px 11px!important}
  .rev-content .card,.rev-content .card-2 {padding:13px!important}
- .rev-content [style*="grid-template-columns: 1fr 1fr"],.rev-content [style*="grid-template-columns: repeat(2, 1fr)"] {grid-template-columns:1fr!important}
- .rev-content [style*="justify-content: space-between"] {flex-wrap:wrap}
+ .rev-content :is([style*="grid-template-columns: 1fr 1fr"],[style*="grid-template-columns:1fr 1fr"]),.rev-content :is([style*="grid-template-columns: repeat(2, 1fr)"],[style*="grid-template-columns:repeat(2, 1fr)"],[style*="grid-template-columns:repeat(2,1fr)"]) {grid-template-columns:1fr!important}
+ .rev-content :is([style*="justify-content: space-between"],[style*="justify-content:space-between"]) {flex-wrap:wrap}
  .rev-content form>label {max-width:100%}
  .rev-content .rev-kanban-scroll>div {flex-basis:min(280px,82vw)!important}
  .rev-header-actions>a {max-width:112px}
@@ -219,7 +219,7 @@ a { color: inherit; }
 .rev-pointage-popover .card,.rev-pointage-popover .card-2{border:0;box-shadow:none;padding:6px!important;margin:0!important}
 .rev-pointage-popover .card-2 h2{font-size:14px;margin:6px 0}
 .rev-pointage-popover .card-2>div{font-size:26px!important}
-.rev-pointage-popover section>span[style*="font-size: 40px"]{font-size:26px!important}
+.rev-pointage-popover section>span:is([style*="font-size: 40px"],[style*="font-size:40px"]){font-size:26px!important}
 .rev-pointage-popover button{max-width:100%;font-size:12px!important;padding:8px!important;min-height:32px}
 .rev-pointage-popover>a{display:block;text-align:center;margin-top:9px;padding:8px 3px;color:var(--navy);text-decoration:none;font-weight:650;border-top:1px solid var(--border)}
 
@@ -232,8 +232,8 @@ a { color: inherit; }
  .rev-quick-nav span {display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:27px;line-height:1.12;text-align:center;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:11px}
  .rev-content {padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
  .rev-content :is(main,section,article,aside,form)>* {min-width:0}
- .rev-content [style*="display: grid"]>* {min-width:0}
- .rev-content [style*="overflow-x: auto"] {max-width:100%;min-width:0;overscroll-behavior-inline:contain}
+ .rev-content :is([style*="display: grid"],[style*="display:grid"])>* {min-width:0}
+ .rev-content :is([style*="overflow-x: auto"],[style*="overflow-x:auto"]) {max-width:100%;min-width:0;overscroll-behavior-inline:contain}
  .rev-content table td :is(button,a) {word-break:normal;overflow-wrap:normal}
  .rev-content .rev-mobile-records {display:block;width:100%;min-width:0!important;overflow:visible}
  .rev-content .rev-mobile-records thead {display:none}
@@ -261,8 +261,8 @@ a { color: inherit; }
 @media(max-width:600px){
  .rev-launcher-logo{display:none} /* Logo déjà présent dans l’en-tête mobile. */
  .rev-launcher-intro{padding-top:4px}
- .rev-content [style*="grid-template-columns: minmax(0"] {grid-template-columns:minmax(0,1fr)!important}
- .rev-content [style*="grid-template-columns: repeat(auto-fit"]:not(.rev-mobile-kpis) {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}
+ .rev-content :is([style*="grid-template-columns: minmax(0"],[style*="grid-template-columns:minmax(0"]) {grid-template-columns:minmax(0,1fr)!important}
+ .rev-content :is([style*="grid-template-columns: repeat(auto-fit"],[style*="grid-template-columns:repeat(auto-fit"]):not(.rev-mobile-kpis) {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}
  .rev-content form [style*="grid-template-columns"]:not(.rev-wide-planning){grid-template-columns:minmax(0,1fr)!important}
  .rev-content .rev-mobile-kpis {grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .rev-content .rev-mobile-kpis>.card-2 {min-width:0;overflow-wrap:break-word}
