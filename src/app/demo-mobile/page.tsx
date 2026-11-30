@@ -1,0 +1,6 @@
+import {notFound} from "next/navigation";
+import DemoShell from "@/components/DemoShell";
+import DashboardManagerView from "@/components/DashboardManagerView";
+import type {DashboardData} from "@/components/DashboardManagerView";
+export const dynamic="force-dynamic";
+export default function Page(){if(process.env.VERCEL_ENV!=="preview")notFound();const d:DashboardData={date:"2026-11-30",actualise:"2026-11-30T06:00:00Z",personnes:[{id:"a",nom:"Collaborateur A",etat:"present",horaire:"09h – 17h",arrivee:"09h00",depart:"—",travaille:"2h00",objectif:"8h00"},{id:"b",nom:"Collaborateur B",etat:"pause",horaire:"09h – 17h",arrivee:"09h05",depart:"—"},{id:"c",nom:"Collaborateur C",etat:"flexible_offline",horaire:"Flexible",arrivee:"—",depart:"—",objectif:"6h00"},{id:"d",nom:"Collaborateur D",etat:"conge",horaire:"Congé",arrivee:"—",depart:"—"}],taches:[{id:"t1",titre:"Suivi des demandes clients",echeance:"2026-11-30",priorite:"urgent",retard:true},{id:"t2",titre:"Préparer le rapport mensuel",echeance:"2026-12-01",priorite:"normal",retard:false}],retards:1,corrections:2,conges:1,kanban:{a_faire:4,en_cours:3,en_attente:1,terminee:12},alertes:["Démonstration : données fictives." ]};return <DemoShell><DashboardManagerView data={d} demo/></DemoShell>}
