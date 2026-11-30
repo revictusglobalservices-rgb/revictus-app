@@ -1,0 +1,17 @@
+import type {ReportModel,Panel} from "@/components/ReportingView";
+export function demoReport(month:string,client="tous",member="tous"):ReportModel{
+ const cards=(a:[string,string,string?][])=>a.map(([label,value,detail])=>({label,value,detail}));
+ const table=(title:string,headers:string[],rows:string[][],note?:string)=>({title,headers,rows,note});
+ const finance=table("Facturation par devise",["Devise","Facturé net","Encaissements"],[["EUR","8 450 €","6 900 €"],["MGA","3 200 000 Ar","2 100 000 Ar"]],"Les devises ne sont pas additionnées.");
+ const marge=table("Rentabilité par client",["Client","CA comptabilisé","Charges affectées","Résultat","Marge"],[["Conciergerie A","25 000 000 Ar","17 000 000 Ar","8 000 000 Ar","32 %"],["Services B","15 000 000 Ar","10 500 000 Ar","4 500 000 Ar","30 %"]],"Écritures comptables validées · MGA");
+ const staff=table("Suivi des collaborateurs",["Collaborateur","Heures clôturées","Tâches du mois terminées","Qualité"],[["Collaborateur A","192h00","49 / 52","97 %"],["Collaborateur B","178h00","46 / 50","95 %"],["Collaborateur C","168h00","47 / 50","98 %"]]);
+ const alerts=table("Alertes actuelles",["Alerte","Nombre"],[["Factures échues","2"],["Relances commerciales","3"],["Échéances contrats","1"],["Tâches en retard","5"]]);
+ const panels:Record<string,Panel>={
+ ensemble:{cards:cards([["Facturé net EUR","8 450 €"],["Résultat comptable","12 500 000 Ar"],["Clients avec contrat actif","4"],["Heures clôturées","712h00"]]),tables:[table("Activité commerciale",["Indicateur","Nombre"],[["Nouveaux prospects","42"],["Rendez-vous","8"],["Gagnés (état actuel)","3"]]),alerts,marge]},
+ commercial:{cards:cards([["Nouveaux prospects","42"],["Gagnés (cohorte)","3"],["Contrats démarrés","3"],["Relances dues","3"]]),tables:[table("Pipeline de la cohorte",["Étape","Nombre"],[["À prospecter","20"],["Contacté","10"],["Rendez-vous","8"],["Gagné","3"],["Perdu","1"]]),finance]},
+ finance:{cards:cards([["CA comptabilisé","40 000 000 Ar"],["Charges","27 500 000 Ar"],["Résultat","12 500 000 Ar"],["Factures échues","2"]]),tables:[finance,table("Évolution comptable",["Mois","CA","Charges","Résultat"],[["Sept. 2026","31 000 000 Ar","21 000 000 Ar","10 000 000 Ar"],["Oct. 2026","35 000 000 Ar","25 000 000 Ar","10 000 000 Ar"],["Nov. 2026","40 000 000 Ar","27 500 000 Ar","12 500 000 Ar"]]),marge]},
+ rh:{cards:cards([["Heures clôturées","712h00"],["Collaborateurs actifs","7"],["Absences validées","1"],["Préparations de paie","5"]]),tables:[staff]},
+ operations:{cards:cards([["Tâches créées","197"],["Terminées (cohorte)","186"],["Retards actuels","5"],["Rapports conformes","96 %"]]),tables:[staff,alerts,table("Qualité par client",["Client","Rapports évalués","Conformes"],[["Conciergerie A","50","48"],["Services B","25","24"]])]},
+ rentabilite:{cards:cards([["CA comptabilisé","40 000 000 Ar"],["Charges","27 500 000 Ar"],["Résultat","12 500 000 Ar"],["Marge","31,3 %"]]),tables:[marge,table("Contrats affectés",["Contrat","Client","Résultat analytique"],[["Communication voyageurs","Conciergerie A","8 000 000 Ar"],["Assistance administrative","Services B","4 500 000 Ar"]])]}
+ };return {month,client,member,clients:[{id:"c1",nom:"Conciergerie A"},{id:"c2",nom:"Services B"}],members:[{id:"u1",nom:"Collaborateur A"},{id:"u2",nom:"Collaborateur B"}],panels,demo:true,route:"/demo-reporting"};
+}
