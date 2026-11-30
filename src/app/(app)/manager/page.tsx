@@ -20,7 +20,7 @@ export default async function Page(){
  const part=(k:string)=>local.find(p=>p.type===k)?.value??"";
  const jour=part("year")+"-"+part("month")+"-"+part("day");
  const nowMinute=minutes(heure(iso))??0;
- let req=supabase.from("utilisateurs").select("id,nom,mode_pointage,objectif_minutes,flexible_depuis").eq("entreprise_id",profil.entreprise_id).eq("statut","actif").is("deleted_at",null).order("nom");
+ let req=supabase.from("utilisateurs").select("id,nom,mode_pointage,objectif_minutes,flexible_depuis,photo_url").eq("entreprise_id",profil.entreprise_id).eq("statut","actif").is("deleted_at",null).order("nom");
  if(profil.role!=="admin")req=req.eq("manager_id",profil.id);
  const {data:equipe,error:equipeError}=await req;
  if(equipeError)return <main style={{padding:32}}><h1>Tableau de bord</h1><p role="alert">Impossible de charger l’équipe. Actualisez la page.</p></main>;
@@ -45,7 +45,7 @@ export default async function Page(){
   const a=(absences??[]).find(x=>x.utilisateur_id===m.id);
   if(flexIds.includes(m.id)&&p?.statut!=="ouvert"){
    const ss=(flex??[]).filter(s=>s.utilisateur_id===m.id),active=ss.some(s=>s.fin===null),total=ss.reduce((x,s)=>x+dureeJour(s,now.getTime(),b.debut,b.fin),0);
-   return {id:m.id,nom:m.nom,etat:flexError?"inconnu":active?"present":a?.nature==="conge"?"conge":a?.nature==="absence"?"absence":"flexible_offline",horaire:"Flexible",travaille:formatDuree(total),objectif:objError?"À vérifier":formatDuree(minutesObjectif((objectifs??[]).filter(o=>o.utilisateur_id===m.id),jour)*60),arrivee:heure(ss[0]?.debut),depart:active?"—":heure(ss[ss.length-1]?.fin)};
+   return {id:m.id,nom:m.nom,photo:m.photo_url,etat:flexError?"inconnu":active?"present":a?.nature==="conge"?"conge":a?.nature==="absence"?"absence":"flexible_offline",horaire:"Flexible",travaille:formatDuree(total),objectif:objError?"À vérifier":formatDuree(minutesObjectif((objectifs??[]).filter(o=>o.utilisateur_id===m.id),jour)*60),arrivee:heure(ss[0]?.debut),depart:active?"—":heure(ss[ss.length-1]?.fin)};
   }
   const plan=plans[i],slots=(plan.data??[]).filter(x=>x.type==="horaire_travail"&&x.heure_debut&&x.heure_fin);
   const horaire=slots.map(x=>x.heure_debut!.slice(0,5)+"–"+x.heure_fin!.slice(0,5)).join(" · ")||"—";
@@ -56,7 +56,7 @@ export default async function Page(){
    else if(!absenceError&&a)etat=a.nature==="conge"?"conge":"absence";
    else if(!plan.error&&!absenceError)etat=!slots.length?"repos":slots.some(x=>nowMinute>=(minutes(x.heure_debut)??1440))?"non_pointe":"a_venir";
   }
-  return {id:m.id,nom:m.nom,etat,horaire,arrivee:heure(p?.check_in),depart:heure(p?.check_out)};
+  return {id:m.id,nom:m.nom,photo:m.photo_url,etat,horaire,arrivee:heure(p?.check_in),depart:heure(p?.check_out)};
  });
  const statuts:StatutTache[]=["a_faire","en_cours","en_attente","terminee"];
  const counts=await Promise.all(statuts.map(statut=>supabase.from("taches").select("id",{count:"exact",head:true}).eq("entreprise_id",profil.entreprise_id).is("deleted_at",null).eq("statut",statut)));
