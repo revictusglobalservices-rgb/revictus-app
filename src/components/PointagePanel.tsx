@@ -33,11 +33,13 @@ export default function PointagePanel({
   dateDuJour,
   pointageInitial,
   pausesInitiales,
+  compact=false,
 }: {
   currentUserId: string;
   dateDuJour: string;
   pointageInitial: Pointage | null;
   pausesInitiales: Pause[];
+  compact?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const decalageMs = useDecalageHorloge(supabase);
@@ -79,7 +81,7 @@ export default function PointagePanel({
 
   useEffect(() => {
     const channel = supabase
-      .channel(`pointage-${currentUserId}-${dateDuJour}`)
+      .channel(`pointage-${currentUserId}-${dateDuJour}-${compact?"quick":"page"}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "pointages", filter: `utilisateur_id=eq.${currentUserId}` },
@@ -90,7 +92,9 @@ export default function PointagePanel({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, currentUserId, dateDuJour, chargerPointage]);
+  }, [supabase, currentUserId, dateDuJour, chargerPointage,compact]);
+
+  useEffect(()=>{const refresh=()=>{void chargerPointage()};window.addEventListener("rev-pointage-change",refresh);return()=>window.removeEventListener("rev-pointage-change",refresh)},[chargerPointage]);
 
   const chargerCorrections = useCallback(async () => {
     if (!pointage) {
@@ -107,11 +111,11 @@ export default function PointagePanel({
   }, [supabase, pointage]);
 
   useEffect(() => {
-    chargerCorrections();
-  }, [chargerCorrections]);
+    if(!compact)chargerCorrections();
+  }, [chargerCorrections,compact]);
 
   useEffect(() => {
-    if (!pointage) return;
+    if (compact||!pointage) return;
     const channel = supabase
       .channel(`corrections-pointage-${pointage.id}`)
       .on(
@@ -123,7 +127,7 @@ export default function PointagePanel({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, pointage, chargerCorrections]);
+  }, [supabase, pointage, chargerCorrections,compact]);
 
   useEffect(() => {
     if (!pointage || pointage.statut !== "ouvert") return;
@@ -159,6 +163,7 @@ export default function PointagePanel({
       return;
     }
     setPointage(data);
+    window.dispatchEvent(new Event("rev-pointage-change"));
   }
 
   async function pointerDepart() {
@@ -176,6 +181,7 @@ export default function PointagePanel({
       return;
     }
     setPointage(data);
+    window.dispatchEvent(new Event("rev-pointage-change"));
   }
 
   async function demarrerPause(type: TypePause) {
@@ -189,6 +195,7 @@ export default function PointagePanel({
       return;
     }
     setPauses((prev) => [...prev, data]);
+    window.dispatchEvent(new Event("rev-pointage-change"));
   }
 
   async function terminerPause() {
@@ -202,6 +209,7 @@ export default function PointagePanel({
       return;
     }
     setPauses((prev) => prev.map((p) => (p.id === data.id ? data : p)));
+    window.dispatchEvent(new Event("rev-pointage-change"));
   }
 
   function ouvrirFormulaireCorrection() {
@@ -277,7 +285,8 @@ export default function PointagePanel({
         </div>
       )}
 
-      <section className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, padding: 32 }}>
+      <section className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: compact?8:16, padding: compact?10:32 }}>
+        {compact&&<span className={"badge "+(pointage?.statut==="ouvert"&&!pauseActive?"badge-normal":"badge-important")}>{pointage?.statut==="ouvert"&&!pauseActive?"Online":pauseActive?"En pause · Offline":"Offline"}</span>    
         {!pointage ? (
           <>
             <p style={{ color: "var(--ink-2)", fontSize: 14 }}>Tu n&apos;as pas encore pointé aujourd&apos;hui.</p>
@@ -335,7 +344,7 @@ export default function PointagePanel({
         )}
       </section>
 
-      {pauses.length > 0 && (
+      {!compact && pauses.length > 0 && (
         <section>
           <h3 style={{ color: "var(--navy)", marginBottom: 12 }}>Pauses du jour</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -364,7 +373,7 @@ export default function PointagePanel({
         </section>
       )}
 
-      {pointage && pointage.statut === "ferme" && (
+      {!compact && pointage && pointage.statut === "ferme" && (
         <section>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <h3 style={{ color: "var(--navy)", margin: 0 }}>Corrections</h3>

@@ -1,10 +1,9 @@
 // Dashboard collaborateur — contenu validé section 9 :
-// pointage du jour, chrono actif, tâches prioritaires, Kanban personnel.
+// pointage du jour, tâches prioritaires, Kanban personnel.
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import {minutesObjectif} from "@/lib/objectifsHoraires";
 import {dateLocale,bornesJour,dureeJour} from "@/lib/pointageFlexible";
-import ChronoWidget from "@/components/ChronoWidget";
 import type { PrioriteTache, StatutTache } from "@/types/database";
 
 const PRIORITE_ORDRE: Record<PrioriteTache, number> = { urgent: 0, important: 1, normal: 2 };
@@ -45,10 +44,9 @@ export default async function DashboardCollaborateur() {
 
   const aujourdhui = dateDuJour();
 
-  const [{ data: profil }, { data: pointage }, { data: sessionActive }, { data: tachesBrutes }] = await Promise.all([
+  const [{ data: profil }, { data: pointage }, { data: tachesBrutes }] = await Promise.all([
     supabase.from("utilisateurs").select("nom,mode_pointage,flexible_depuis,objectif_minutes").eq("id", user.id).single(),
     supabase.from("pointages").select("*").eq("utilisateur_id", user.id).eq("date", aujourdhui).maybeSingle(),
-    supabase.from("sessions_temps").select("*").eq("utilisateur_id", user.id).is("fin", null).maybeSingle(),
     supabase.from("taches").select("id, titre, statut, priorite, echeance").eq("assigne_id", user.id).is("deleted_at", null),
   ]);
 
@@ -58,12 +56,6 @@ export default async function DashboardCollaborateur() {
   const {data:hist,error:histErr}=flexible?await supabase.from("objectifs_horaires").select("*").eq("utilisateur_id",user.id).lte("date_effet",aujourdhui):{data:[],error:null};
   const objectif=minutesObjectif(hist??[],aujourdhui);
   const totalFlex=(flex??[]).reduce((acc,s)=>acc+dureeJour(s,Date.now(),b.debut,b.fin),0);
-  let tacheActiveTitre: string | null = null;
-  if (sessionActive) {
-    const { data: t } = await supabase.from("taches").select("titre").eq("id", sessionActive.tache_id).single();
-    tacheActiveTitre = t?.titre ?? null;
-  }
-
   const taches = tachesBrutes ?? [];
   const compteursStatut: Record<StatutTache, number> = { a_faire: 0, en_cours: 0, en_attente: 0, terminee: 0 };
   for (const t of taches) compteursStatut[t.statut]++;
@@ -97,13 +89,8 @@ export default async function DashboardCollaborateur() {
             </p>
           )}
           <a href="/pointage" style={{ fontSize: 13, color: "var(--navy)", fontWeight: 600 }}>
-            Pointer &rarr;
+            Voir le suivi du temps &rarr;
           </a>
-        </section>
-
-        <section className="card">
-          <h3>Chrono actif</h3>
-          <ChronoWidget sessionActive={sessionActive ?? null} tacheTitre={tacheActiveTitre} />
         </section>
 
         <section className="card">

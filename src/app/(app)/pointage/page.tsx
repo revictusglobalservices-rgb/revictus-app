@@ -32,7 +32,7 @@ export default async function PointagePage() {
   if(profil.mode_pointage==="flexible" && profil.flexible_depuis && profil.flexible_depuis<=dateLocale()){
     const {data:ouvert,error:openError}=await supabase.from("pointages").select("*").eq("utilisateur_id",user.id).eq("statut","ouvert").order("date",{ascending:false}).limit(1);
     if(openError)return <p>Impossible de vérifier vos pointages.</p>;
-    if(!ouvert?.length){const b=bornesJour();const {data:sessions,error}=await supabase.from("pointages_flexibles").select("*").eq("utilisateur_id",user.id).lt("debut",new Date(b.fin).toISOString()).or("fin.is.null,fin.gt."+new Date(b.debut).toISOString()).order("debut");if(error)return <p>Impossible de charger les sessions.</p>;const {data:hist,error:histErr}=await supabase.from("objectifs_horaires").select("*").eq("utilisateur_id",user.id).lte("date_effet",dateLocale());if(histErr||!hist?.length)return <p>Impossible de charger l’objectif quotidien.</p>;return <main style={{padding:32}}><h1 style={{color:"var(--navy)"}}>Pointage</h1><PointageFlexiblePanel sessions={sessions??[]} objectif={minutesObjectif(hist,dateLocale())} serverNow={Date.now()}/></main>;}
+    if(!ouvert?.length){const b=bornesJour();const {data:sessions,error}=await supabase.from("pointages_flexibles").select("*").eq("utilisateur_id",user.id).lt("debut",new Date(b.fin).toISOString()).or("fin.is.null,fin.gt."+new Date(b.debut).toISOString()).order("debut");if(error)return <p>Impossible de charger les sessions.</p>;const {data:hist,error:histErr}=await supabase.from("objectifs_horaires").select("*").eq("utilisateur_id",user.id).lte("date_effet",dateLocale());if(histErr||!hist?.length)return <p>Impossible de charger l’objectif quotidien.</p>;return <main style={{padding:32}}><h1 style={{color:"var(--navy)"}}>Suivi du temps</h1><PointageFlexiblePanel sessions={sessions??[]} objectif={minutesObjectif(hist,dateLocale())} serverNow={Date.now()}/></main>;}
     const ancien=ouvert[0];const {data:ps}=await supabase.from("pauses").select("*").eq("pointage_id",ancien.id);return <main style={{padding:32}}><p>Clôturez votre dernier pointage fixe avant de passer au mode flexible.</p><PointagePanel currentUserId={profil.id} dateDuJour={ancien.date} pointageInitial={ancien} pausesInitiales={ps??[]}/></main>;
   }
 
@@ -48,7 +48,7 @@ export default async function PointagePage() {
 
   return (
     <main style={{ padding: "24px 32px" }}>
-      <h1 style={{ color: "var(--navy)", margin: "0 0 24px" }}>Pointage</h1>
+      <h1 style={{ color: "var(--navy)", margin: "0 0 24px" }}>Suivi du temps</h1>
       <PointagePanel
         currentUserId={profil.id}
         dateDuJour={aujourdhui}

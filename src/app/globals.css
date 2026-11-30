@@ -204,3 +204,19 @@ a { color: inherit; }
 .rev-launcher-logo {position:absolute;right:0;top:0;width:126px;height:auto}
 .rev-login-logo {display:block;width:172px;height:auto;margin:0 auto 24px}
 @media(max-width:600px){.rev-launcher-intro{padding-right:0;min-height:0}.rev-launcher-logo{position:static;display:block;width:108px;margin:0 0 16px}.rev-topbar-logo{width:26px;height:26px}}
+
+/* Pointage accessible depuis l’avatar, conservé dans la largeur du menu. */
+.rev-sidebar-profile{position:sticky;bottom:0;background:var(--sidebar-bg);z-index:3}
+.rev-sidebar-profile>.rev-pointage-shortcut{position:relative;display:block;min-width:0;width:100%}
+.rev-sidebar-profile .rev-pointage-trigger{display:flex;align-items:center;width:100%;gap:9px;padding:5px;border:0;color:white;text-align:left;font:inherit;background:transparent}
+.rev-pointage-trigger>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.rev-pointage-trigger>span:last-child{font-size:17px}
+.rev-pointage-popover{position:absolute;bottom:calc(100% + 8px);left:0;right:0;max-height:min(64vh,500px);overflow:auto;overscroll-behavior:contain;z-index:20;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 22px #0004;padding:10px;color:var(--ink);font-size:12px}
+.rev-pointage-head{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--navy);margin-bottom:8px}
+.rev-pointage-popover .rev-pointage-head button{padding:0 7px;min-height:28px;color:var(--navy);background:transparent;font-size:18px}
+.rev-pointage-popover .card,.rev-pointage-popover .card-2{border:0;box-shadow:none;padding:6px!important;margin:0!important}
+.rev-pointage-popover .card-2 h2{font-size:14px;margin:6px 0}
+.rev-pointage-popover .card-2>div{font-size:26px!important}
+.rev-pointage-popover section>span[style*="font-size: 40px"]{font-size:26px!important}
+.rev-pointage-popover button{max-width:100%;font-size:12px!important;padding:8px!important;min-height:32px}
+.rev-pointage-popover>a{display:block;text-align:center;margin-top:9px;padding:8px 3px;color:var(--navy);text-decoration:none;font-weight:650;border-top:1px solid var(--border)}
