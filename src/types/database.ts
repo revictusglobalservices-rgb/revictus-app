@@ -283,7 +283,7 @@ export type RapportHistorique={id:string;rapport_id:string;version:number;acteur
 export type DeviseCommerciale="USD"|"EUR"|"MGA"|"CHF"|"CAD";
 export type LigneCommerciale={designation:string;quantite:string;prix:string;taxe:string};
 export type ClientCommercial={id:string;entreprise_id:string;client_operationnel_id:string|null;nom:string;email:string;adresse:string;pays:string;identifiant_fiscal:string;rcs:string;stat:string;devise:DeviseCommerciale;created_at:string};
-export type DocumentCommercial={id:string;entreprise_id:string;client_id:string;auteur_id:string;type:"devis"|"facture"|"avoir";source_id:string|null;jour:string;echeance:string|null;devise:DeviseCommerciale;lignes:LigneCommerciale[];total_ht:number;total_taxe:number;total_ttc:number;notes:string;statut:"brouillon"|"emis";numero:string|null;emis_le:string|null;emetteur:CommercialParametres|null;destinataire:ClientCommercial|null;version:number;created_at:string;updated_at:string};
+export type DocumentCommercial={contrat_id:string|null;periode_contrat:string|null;id:string;entreprise_id:string;client_id:string;auteur_id:string;type:"devis"|"facture"|"avoir";source_id:string|null;jour:string;echeance:string|null;devise:DeviseCommerciale;lignes:LigneCommerciale[];total_ht:number;total_taxe:number;total_ttc:number;notes:string;statut:"brouillon"|"emis";numero:string|null;emis_le:string|null;emetteur:CommercialParametres|null;destinataire:ClientCommercial|null;version:number;created_at:string;updated_at:string};
 export type CommercialParametres={entreprise_id:string;nom:string;adresse:string;email:string;rcs:string;nif:string;stat:string;iban:string;swift:string;mention_fiscale:string;logo:string|null;confirme:boolean};
 export type CommercialReglement={id:string;entreprise_id:string;facture_id:string;auteur_id:string;jour:string;montant:number;mode:"virement"|"especes"|"carte"|"autre";reference:string;created_at:string};
 export type FinanceCompte={entreprise_id:string;code:string;libelle:string;devise:DeviseCommerciale|null;created_at:string};
@@ -291,7 +291,7 @@ export type FinanceLigne={compte:string;debit:number;credit:number};
 export type FinanceEcriture={id:string;entreprise_id:string;auteur_id:string;jour:string;journal:"VE"|"AC"|"BQ"|"CA"|"OD";libelle:string;devise:DeviseCommerciale;montant_devise:number;taux:number;source_type:"manuel"|"facture"|"avoir"|"reglement"|"prestation"|"prestation_reglement";prestation_id:string|null;source_id:string|null;facture_id:string|null;client_id:string|null;compte_debit:string|null;compte_credit:string|null;compte_tresorerie:string|null;lignes:FinanceLigne[];total_debit:number;total_credit:number;created_at:string};
 export type FinancePrevisionParametres={entreprise_id:string;solde_initial:number;date_solde:string;taux_eur:number|null;taux_usd:number|null;taux_chf:number|null;taux_cad:number|null;updated_at:string};
 export type FinancePrevision={id:string;entreprise_id:string;auteur_id:string;libelle:string;sens:"entree"|"sortie";categorie:"contrat"|"salaires"|"charges"|"investissement"|"autre";jour:string;recurrence:"unique"|"mensuelle";fin:string|null;devise:DeviseCommerciale;montant:number;variable:boolean;simulation:boolean;actif:boolean;created_at:string};
-export type FinanceContrat={id:string;entreprise_id:string;client_id:string;nom:string;debut:string;fin:string|null;actif:boolean;created_at:string};
+export type FinanceContrat={periodicite:'ponctuel'|'mensuel'|null;prestation:string|null;montant:number|null;devise:DeviseCommerciale|null;premiere_facturation:string|null;renouvellement:string|null;preavis_jours:number;delai_paiement:number;id:string;entreprise_id:string;client_id:string;nom:string;debut:string;fin:string|null;actif:boolean;created_at:string};
 export type FinancePart={contrat_id:string;bps:number};
 export type FinanceAffectation={ecriture_id:string;entreprise_id:string;auteur_id:string;parts:FinancePart[];version:number;updated_at:string};
 export type PaieAffiliation="a_verifier"|"non_affilie"|"affilie";
@@ -347,6 +347,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      contrat_preparer_facture: { Args:{p_id:string;p_periode:string}; Returns:string };
       crm_convertir: { Args:{p_id:string;p_adresse:string;p_pays:string}; Returns:string };
       pointer_arrivee: { Args: { p_date: string }; Returns: Pointage };
       pointer_depart: { Args: { p_id: string }; Returns: Pointage };
