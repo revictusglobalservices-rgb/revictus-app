@@ -8,6 +8,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import ResponsiveShell from "@/components/ResponsiveShell";
 import NotificationsBell from "@/components/NotificationsBell";
 import CrmRappel from "@/components/CrmRappel";
 
@@ -21,27 +22,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: profil } = await supabase.from("utilisateurs").select("nom, role, statut, deleted_at").eq("id", user.id).single();
   if (!profil || profil.deleted_at || profil.statut==="suspendu" || profil.statut==="archive") redirect("/login");
 
-  return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "var(--app-bg)" }}>
-      <Sidebar nom={profil.nom} role={profil.role} />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <header
-          style={{
-            height: 60,
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            padding: "0 32px",
-            background: "var(--surface)",
-            borderBottom: "1px solid var(--border)",
-          }}
-        >
-          {profil.role==="admin"&&profil.statut==="actif"&&process.env.VERCEL_ENV==="production"&&<CrmRappel/>}
-          <NotificationsBell currentUserId={user.id} />
-        </header>
-        <div style={{ flex: 1 }}>{children}</div>
-      </div>
-    </div>
-  );
+  return <ResponsiveShell sidebar={<Sidebar nom={profil.nom} role={profil.role}/>} actions={<>{profil.role==="admin"&&profil.statut==="actif"&&process.env.VERCEL_ENV==="production"&&<CrmRappel/>}<NotificationsBell currentUserId={user.id}/></>} quick={[{href:profil.role==="collaborateur"?"/dashboard":"/manager",label:"Accueil",icon:"home"},{href:"/pointage",label:"Pointage",icon:"time"},{href:"/kanban",label:"Kanban",icon:"board"},...(profil.role==="admin"?[{href:"/manager/reporting",label:"Reporting",icon:"report" as const}]:[])]}>{children}</ResponsiveShell>;
 }
