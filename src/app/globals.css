@@ -193,3 +193,14 @@ a { color: inherit; }
  .rev-app-tile p {font-size:12px}
  .rev-app-arrow {top:17px;right:13px}
 }
+
+/* Identité visuelle Revictus */
+.rev-sidebar-brand {padding:16px 18px;gap:8px}
+.rev-sidebar-brand > .rev-sidebar-logo {display:block;width:158px;max-width:100%;background:#e9edf1;border-radius:8px;padding:5px 8px;line-height:0}
+.rev-sidebar-logo svg {display:block;width:100%;height:auto}
+.rev-brand-home {display:inline-flex;align-items:center;gap:7px}
+.rev-topbar-logo {width:30px;height:30px;flex-shrink:0}
+.rev-launcher-intro {position:relative;padding-right:148px;min-height:94px}
+.rev-launcher-logo {position:absolute;right:0;top:0;width:126px;height:auto}
+.rev-login-logo {display:block;width:172px;height:auto;margin:0 auto 24px}
+@media(max-width:600px){.rev-launcher-intro{padding-right:0;min-height:0}.rev-launcher-logo{position:static;display:block;width:108px;margin:0 0 16px}.rev-topbar-logo{width:26px;height:26px}}
