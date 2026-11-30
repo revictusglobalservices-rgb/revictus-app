@@ -13,6 +13,8 @@ const PUBLIC_PATHS = ["/login", "/auth/callback"];
 // côté serveur (redirect("/login") si non connecté), donc la sécurité n'est
 // pas affectée — seule la redirection immédiate l'est, dans ce cas rare.
 export async function middleware(request: NextRequest) {
+  // Standalone preview with fictional browser-local data only; no app session or database.
+  if (process.env.VERCEL_ENV === "preview" && request.nextUrl.pathname === "/demo-crm") return NextResponse.next();
   let response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
