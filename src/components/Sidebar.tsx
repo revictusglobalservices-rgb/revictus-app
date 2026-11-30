@@ -106,6 +106,7 @@ export default function Sidebar({ nom, role }: { nom: string; role: RoleUtilisat
     { href: "/kanban", label: "Kanban", icone: <IconeKanban /> },
     ...(role !== "collaborateur" ? [{ href: "/manager/performances", label: "Performances", icone: <IconePerformances /> }] : []),
     { href: "/rapports", label: "Rapports & qualité", icone: <IconeCorrections /> },
+    ...(role === "admin" && process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ? [{ href: "/manager/crm", label: "CRM · Prospection", icone: <IconeKanban /> }] : []),
     ...(role === "admin" ? [{ href: "/manager/commercial", label: "Gestion commerciale", icone: <IconePlanningEquipe /> }] : []),
     ...(role === "admin" ? [{ href: "/manager/finance", label: "Finance & comptabilité", icone: <IconePerformances /> }] : []),
     ...(role === "admin" ? [{ href: "/manager/paie", label: "Paie & rémunérations", icone: <IconePlanningEquipe /> }] : []),
