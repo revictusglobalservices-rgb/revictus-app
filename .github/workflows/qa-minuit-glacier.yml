@@ -1,0 +1,35 @@
+name: Recette visuelle V2 (preview)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: revictus-v2-qa
+  cancel-in-progress: true
+jobs:
+  interfaces:
+    if: github.head_ref == 'design-v2-minuit-glacier-preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERCEL_ENV: preview
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: demo-fictif-aucune-donnee
+      SUPABASE_SERVICE_ROLE_KEY: demo-fictif-aucune-donnee
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Vérification web et mobile sur données fictives uniquement
+        run: |
+          npm run start -- -p 3100 > /tmp/revictus-v2-qa.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3100/demo-accueil > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/qa-minuit-glacier.mjs

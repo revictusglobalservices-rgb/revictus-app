@@ -95,7 +95,7 @@ export default function MesCongesAbsences({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {erreur && (
-        <div style={{ background: "#fdecea", border: "1px solid var(--urgent)", color: "var(--urgent)", borderRadius: 8, padding: "8px 12px", fontSize: 13 }}>
+        <div style={{ background: "var(--tone-fdecea)", border: "1px solid var(--urgent)", color: "var(--urgent)", borderRadius: 8, padding: "8px 12px", fontSize: 13 }}>
           {erreur}
         </div>
       )}
