@@ -30,7 +30,7 @@ try{
     const bg=await page.locator("body").evaluate(e=>getComputedStyle(e).backgroundColor);
     assert.equal(bg,theme==="dark"?"rgb(13, 32, 44)":"rgb(237, 245, 247)");
     if(theme==="dark"){const whiteCards=await page.locator(".card,.card-2,.rev-topbar,.rev-quick-nav,.rev-app-tile").evaluateAll(els=>els.filter(e=>getComputedStyle(e).backgroundColor==="rgb(255, 255, 255)").length);assert.equal(whiteCards,0,"surface blanche dans le thème sombre");}
-    if(route.startsWith("/demo-accueil")){const tiles=page.locator(".rev-app-tile");assert.equal(await tiles.count(),route.includes("collaborateur")?3:8);assert.equal(await tiles.first().locator(".rev-app-icon svg").count(),1);}
+    if(route.startsWith("/demo-accueil")){const tiles=page.locator(".rev-app-tile");assert.equal(await tiles.count(),route.includes("collaborateur")?3:8);assert.equal(await tiles.first().locator(".rev-app-icon svg").count(),1);const gradients=await tiles.locator(".rev-app-icon").evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundImage));assert.ok(gradients.every(g=>g.includes("linear-gradient")));assert.equal(new Set(gradients).size,gradients.length,"Chaque application a son propre dégradé");}
 
     const geometry=await page.evaluate(()=>{
      const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
