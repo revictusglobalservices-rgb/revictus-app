@@ -111,7 +111,7 @@ export default function CorrectionsPanel({
       {erreur && (
         <div
           style={{
-            background: "#fdecea",
+            background: "var(--tone-fdecea)",
             border: "1px solid var(--urgent)",
             color: "var(--urgent)",
             borderRadius: 8,

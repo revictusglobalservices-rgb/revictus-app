@@ -4,7 +4,7 @@ import type {LigneCommerciale,DocumentCommercial,ClientCommercial,DeviseCommerci
 const devises:DeviseCommerciale[]=["USD","EUR","MGA","CHF","CAD"];
 const empty=()=>({designation:"",quantite:"1",prix:"0",taxe:"0"});
 const input={padding:8,border:"1px solid var(--border)",borderRadius:7,font:"inherit",width:"100%"} as const;
-const button={padding:"8px 12px",border:"1px solid var(--border)",borderRadius:7,background:"white",cursor:"pointer"} as const;
+const button={padding:"8px 12px",border:"1px solid var(--border)",borderRadius:7,background:"var(--surface)",cursor:"pointer"} as const;
 export default function CommercialForm({clients,documents,doc,sourceDoc,today,action}:{clients:ClientCommercial[];documents:DocumentCommercial[];doc?:DocumentCommercial;sourceDoc?:DocumentCommercial;today:string;action:(f:FormData)=>Promise<void>}){
  const [type,setType]=useState<DocumentCommercial["type"]>(doc?.type??(sourceDoc?.type==="devis"?"facture":sourceDoc?.type==="facture"?"avoir":"devis"));
  const [cid,setCid]=useState(doc?.client_id??sourceDoc?.client_id??clients[0]?.id??"");

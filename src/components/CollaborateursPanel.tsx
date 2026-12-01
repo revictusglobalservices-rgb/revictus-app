@@ -8,7 +8,7 @@ import type {RoleUtilisateur,StatutUtilisateur,ObjectifHoraire} from "@/types/da
 type Membre={id:string;nom:string;photo_url?:string|null;email:string;role:RoleUtilisateur;manager_id:string|null;statut:StatutUtilisateur;mode_pointage:"fixe"|"flexible";objectif_minutes:number|null;flexible_depuis:string|null};
 const labels:Record<StatutUtilisateur,string>={actif:"Actif",invite:"Invité",suspendu:"Suspendu",archive:"Archivé"};
 const roles:Record<RoleUtilisateur,string>={admin:"Administrateur",manager:"Manager",collaborateur:"Collaborateur"};
-const champ={padding:"10px 12px",border:"1px solid var(--border)",borderRadius:8,width:"100%",fontSize:14,background:"white"};
+const champ={padding:"10px 12px",border:"1px solid var(--border)",borderRadius:8,width:"100%",fontSize:14,background:"var(--surface)"};
 const btn={padding:"10px 14px",border:0,borderRadius:8,background:"var(--navy)",color:"white",cursor:"pointer",fontWeight:600};
 export default function CollaborateursPanel({membres,statutsActifs=false,objectifs=[],demo=false}:{membres:Membre[];statutsActifs?:boolean;objectifs?:ObjectifHoraire[];demo?:boolean}){
  const router=useRouter();

@@ -370,7 +370,7 @@ export default function KanbanBoard({
       {erreur && (
         <div
           style={{
-            background: "#fdecea",
+            background: "var(--tone-fdecea)",
             border: "1px solid var(--urgent)",
             color: "var(--urgent)",
             borderRadius: 8,
@@ -539,7 +539,7 @@ export default function KanbanBoard({
                     {tache.assigne_id && (
                       <div style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 6, display:"flex",alignItems:"center",gap:6 }}><TeamAvatar nom={nomMembre(tache.assigne_id)??"Collaborateur"} photo={membres.find(m=>m.id===tache.assigne_id)?.photo_url} size={24}/>{nomMembre(tache.assigne_id)}</div>
                     )}
-                    <label className="rev-mobile-only" style={{marginTop:10,fontSize:12}} onClick={e=>e.stopPropagation()}>Déplacer vers<select aria-label={"Déplacer "+tache.titre} value={tache.colonne_id??""} style={{width:"100%",marginTop:4,padding:6,border:"1px solid var(--border)",borderRadius:6,background:"white"}} onChange={e=>{const c=colonnes.find(x=>x.id===e.target.value);if(c)void deposerTache(c,tache.id)}}>{!tache.colonne_id&&<option value="">Choisir une colonne</option>}{colonnes.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}</select></label>
+                    <label className="rev-mobile-only" style={{marginTop:10,fontSize:12}} onClick={e=>e.stopPropagation()}>Déplacer vers<select aria-label={"Déplacer "+tache.titre} value={tache.colonne_id??""} style={{width:"100%",marginTop:4,padding:6,border:"1px solid var(--border)",borderRadius:6,background:"var(--surface)"}} onChange={e=>{const c=colonnes.find(x=>x.id===e.target.value);if(c)void deposerTache(c,tache.id)}}>{!tache.colonne_id&&<option value="">Choisir une colonne</option>}{colonnes.map(c=><option key={c.id} value={c.id}>{c.nom}</option>)}</select></label>
                   </div>
                 );
               })}

@@ -11,9 +11,14 @@ const routes=[
 const browser=await chromium.launch({headless:true});
 const failures=[];let passed=0;
 try{
- for(const width of [1440,768,390,320]){
+ for(const theme of ["light","dark"]) for(const width of [1440,768,390,320]){
   const context=await browser.newContext({viewport:{width,height:900},isMobile:width<600,deviceScaleFactor:1,hasTouch:width<901});
   const page=await context.newPage();
+  await page.goto(base+"/demo-accueil");
+  const toggle=page.locator(".rev-theme-toggle");await toggle.waitFor();
+  if(theme==="dark")await toggle.click();
+  await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+  await page.reload();await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
   for(const [route,heading] of routes){
    try{
     const res=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:30000});
@@ -21,6 +26,12 @@ try{
     const h=page.locator("main h1").first();await h.waitFor({state:"visible"});
     assert.match(await h.innerText(),new RegExp(heading,"i"));
     await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator("html").getAttribute("data-theme"),theme);
+    const bg=await page.locator("body").evaluate(e=>getComputedStyle(e).backgroundColor);
+    assert.equal(bg,theme==="dark"?"rgb(13, 32, 44)":"rgb(237, 245, 247)");
+    if(theme==="dark"){const whiteCards=await page.locator(".card,.card-2,.rev-topbar,.rev-quick-nav,.rev-app-tile").evaluateAll(els=>els.filter(e=>getComputedStyle(e).backgroundColor==="rgb(255, 255, 255)").length);assert.equal(whiteCards,0,"surface blanche dans le thème sombre");}
+    if(route.startsWith("/demo-accueil")){const tiles=page.locator(".rev-app-tile");assert.equal(await tiles.count(),route.includes("collaborateur")?3:8);assert.equal(await tiles.first().locator(".rev-app-icon svg").count(),1);}
+
     const geometry=await page.evaluate(()=>{
      const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
      const icons=[...document.querySelectorAll(".rev-quick-nav svg")].filter(visible);
@@ -42,8 +53,8 @@ try{
     if(route.includes("vue=horaires")&&!route.includes("fixe"))assert.ok(await page.getByRole("button",{name:/Arrêter le travail/}).isDisabled());
     if(route==="/demo-accueil"&&width<=900){await page.locator(".rev-quick-nav button").click();assert.ok(await page.locator(".rev-sidebar-frame").isVisible());await page.locator(".rev-drawer-close").click();assert.equal(await page.locator(".rev-sidebar-frame").isVisible(),false)}
     if(route==="/demo-accueil"&&width>900){await page.locator(".rev-desktop-menu").click();assert.equal(await page.locator(".rev-sidebar-frame").isVisible(),false);await page.locator(".rev-desktop-menu").click();assert.ok(await page.locator(".rev-sidebar-frame").isVisible());}
-    passed++;console.log("PASS",width,route);
-   }catch(e){failures.push({width,route,error:String(e.message).slice(0,350)});console.error("FAIL",width,route,String(e.message).slice(0,350));}
+    passed++;console.log("PASS",theme,width,route);
+   }catch(e){failures.push({theme,width,route,error:String(e.message).slice(0,350)});console.error("FAIL",theme,width,route,String(e.message).slice(0,350));}
   }await context.close();
  }
 }finally{await browser.close()}
