@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   interfaces:
-    if: github.head_ref == 'design-v2-minuit-glacier-preview'
+    if: github.head_ref == 'design-v2-minuit-glacier-preview' || github.head_ref == 'v2-header-profile-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
