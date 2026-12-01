@@ -10,7 +10,7 @@ concurrency:
 jobs:
   interfaces:
     if: github.head_ref == 'design-v2-minuit-glacier-preview'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       VERCEL_ENV: preview
