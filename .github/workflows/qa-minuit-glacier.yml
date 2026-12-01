@@ -1,8 +1,7 @@
 name: Recette visuelle V2 (preview)
 on:
-  push:
-    branches: [design-v2-minuit-glacier-preview]
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -10,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   interfaces:
+    if: github.head_ref == 'design-v2-minuit-glacier-preview'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
