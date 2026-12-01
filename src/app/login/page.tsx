@@ -27,7 +27,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 380, margin: "80px auto", padding: "0 20px" }}>
+    <main className="rev-login-screen" style={{ maxWidth: 380, margin: "80px auto", padding: "0 20px" }}>
       <BrandLogo className="rev-login-logo"/>
       <h1 style={{ color: "var(--navy)" }}>Connexion</h1>
       <p style={{ color: "var(--ink-2)" }}>Connexion à votre espace.</p>

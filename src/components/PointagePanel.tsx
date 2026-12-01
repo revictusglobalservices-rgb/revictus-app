@@ -34,12 +34,14 @@ export default function PointagePanel({
   pointageInitial,
   pausesInitiales,
   compact=false,
+  readOnly=false,
 }: {
   currentUserId: string;
   dateDuJour: string;
   pointageInitial: Pointage | null;
   pausesInitiales: Pause[];
   compact?: boolean;
+  readOnly?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const decalageMs = useDecalageHorloge(supabase);
@@ -154,6 +156,7 @@ export default function PointagePanel({
   // l'horloge du poste client — un écart d'horloge navigateur/serveur peut
   // sinon produire des durées négatives ou incohérentes entre pause et pointage.
   async function pointerArrivee() {
+    if(readOnly)return;
     setErreur(null);
     setEnCours(true);
     const { data, error } = await supabase.rpc("pointer_arrivee", { p_date: dateDuJour });
@@ -167,6 +170,7 @@ export default function PointagePanel({
   }
 
   async function pointerDepart() {
+    if(readOnly)return;
     if (!pointage) return;
     if (pauseActive) {
       setErreur("Termine la pause en cours avant de pointer ton départ.");
@@ -185,6 +189,7 @@ export default function PointagePanel({
   }
 
   async function demarrerPause(type: TypePause) {
+    if(readOnly)return;
     if (!pointage) return;
     setErreur(null);
     setEnCours(true);
@@ -199,6 +204,7 @@ export default function PointagePanel({
   }
 
   async function terminerPause() {
+    if(readOnly)return;
     if (!pauseActive) return;
     setErreur(null);
     setEnCours(true);
@@ -223,6 +229,7 @@ export default function PointagePanel({
   }
 
   async function demanderCorrection() {
+    if(readOnly)return;
     if (!pointage) return;
     if (!motif.trim()) {
       setErreur("Merci d'indiquer le motif de la correction.");
@@ -270,6 +277,7 @@ export default function PointagePanel({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 640 }}>
+      {readOnly&&<p role="status" style={{fontSize:12,color:"var(--ink-2)",margin:0}}>Version de test : pointage en lecture seule.</p>}
       {erreur && (
         <div
           style={{
@@ -286,11 +294,11 @@ export default function PointagePanel({
       )}
 
       <section className="card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: compact?8:16, padding: compact?10:32 }}>
-        {compact&&<span className={"badge "+(pointage?.statut==="ouvert"&&!pauseActive?"badge-normal":"badge-important")}>{pointage?.statut==="ouvert"&&!pauseActive?"Online":pauseActive?"En pause · Offline":"Offline"}</span>}
+        {compact&&<span className={"badge "+(pointage?.statut==="ouvert"&&!pauseActive?"badge-normal":pauseActive?"badge-important":"badge-offline")}>{pointage?.statut==="ouvert"&&!pauseActive?"Online":pauseActive?"En pause · Offline":"Offline"}</span>}
         {!pointage ? (
           <>
             <p style={{ color: "var(--ink-2)", fontSize: 14 }}>Tu n&apos;as pas encore pointé aujourd&apos;hui.</p>
-            <button onClick={pointerArrivee} disabled={enCours} style={boutonStyle("var(--navy)", !enCours)}>
+            <button onClick={pointerArrivee} disabled={enCours||readOnly} style={boutonStyle("var(--navy)", !enCours)}>
               Pointer l&apos;arrivée
             </button>
           </>
@@ -310,7 +318,7 @@ export default function PointagePanel({
             {pointage.statut === "ouvert" && (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: "100%" }}>
                 {pauseActive ? (
-                  <button onClick={terminerPause} disabled={enCours} style={boutonStyle("var(--important)", !enCours)}>
+                  <button onClick={terminerPause} disabled={enCours||readOnly} style={boutonStyle("var(--important)", !enCours)}>
                     Terminer la pause ({PAUSE_LABEL[pauseActive.type]})
                   </button>
                 ) : (
@@ -319,7 +327,7 @@ export default function PointagePanel({
                       <button
                         key={type}
                         onClick={() => demarrerPause(type)}
-                        disabled={enCours}
+                        disabled={enCours||readOnly}
                         style={{
                           padding: "6px 14px",
                           background: "transparent",
@@ -335,7 +343,7 @@ export default function PointagePanel({
                     ))}
                   </div>
                 )}
-                <button onClick={pointerDepart} disabled={enCours || !!pauseActive} style={boutonStyle("var(--urgent)", !enCours && !pauseActive)}>
+                <button onClick={pointerDepart} disabled={enCours || !!pauseActive||readOnly} style={boutonStyle("var(--urgent)", !enCours && !pauseActive)}>
                   Pointer le départ
                 </button>
               </div>
@@ -430,14 +438,14 @@ export default function PointagePanel({
               <div style={{ display: "flex", gap: 8 }}>
                 <button
                   onClick={demanderCorrection}
-                  disabled={envoiEnCours}
+                  disabled={envoiEnCours||readOnly}
                   style={{ ...boutonStyle("var(--navy)", !envoiEnCours), padding: "8px 18px", fontSize: 14 }}
                 >
                   Envoyer la demande
                 </button>
                 <button
                   onClick={() => setFormulaireOuvert(false)}
-                  disabled={envoiEnCours}
+                  disabled={envoiEnCours||readOnly}
                   style={{
                     padding: "8px 18px",
                     background: "transparent",

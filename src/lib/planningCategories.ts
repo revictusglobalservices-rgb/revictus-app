@@ -19,12 +19,12 @@ export const CATEGORIE_COULEUR: Record<CategoriePlanning, { bg: string; fg: stri
   matin: { bg: "var(--normal-bg)", fg: "var(--normal)" },
   apres_midi: { bg: "var(--important-bg)", fg: "var(--important)" },
   journee: { bg: "var(--accent-2-bg)", fg: "var(--accent-2)" },
-  soir: { bg: "#f1e9fb", fg: "var(--accent-3)" },
-  teletravail: { bg: "#f1e9fb", fg: "var(--accent-3)" },
-  formation: { bg: "#f1e9fb", fg: "var(--accent-3)" },
+  soir: { bg: "var(--lavender-bg)", fg: "var(--accent-3)" },
+  teletravail: { bg: "var(--lavender-bg)", fg: "var(--accent-3)" },
+  formation: { bg: "var(--lavender-bg)", fg: "var(--accent-3)" },
 };
 
-export const REPOS_COULEUR = { bg: "var(--urgent-bg)", fg: "var(--urgent)" };
+export const REPOS_COULEUR = { bg: "var(--offline-bg)", fg: "var(--offline)" };
 export const EVENEMENT_COULEUR = { bg: "var(--accent-2-bg)", fg: "var(--accent-2)" };
 
 // Devine une catégorie par défaut à partir de l'heure de début — sert

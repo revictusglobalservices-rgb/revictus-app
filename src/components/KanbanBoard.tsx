@@ -453,6 +453,7 @@ export default function KanbanBoard({
         {colonnes.map((colonne) => (
           <div
             key={colonne.id}
+            className="rev-kanban-column" data-state={colonne.statut_lie}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => deposerTache(colonne)}
             style={{

@@ -1,5 +1,5 @@
 "use client";
-import {useState,useEffect,useCallback,useMemo,useRef} from "react";
+import {useState,useEffect,useCallback,useMemo,useRef,useId} from "react";
 import {useRouter} from "next/navigation";
 import TeamAvatar from "@/components/TeamAvatar";
 import PointagePanel from "@/components/PointagePanel";
@@ -9,10 +9,12 @@ import {dateLocale,bornesJour} from "@/lib/pointageFlexible";
 import {minutesObjectif} from "@/lib/objectifsHoraires";
 import type {Pointage,Pause,PointageFlexible} from "@/types/database";
 type Data={mode:"fixe";date:string;pointage:Pointage|null;pauses:Pause[]}|{mode:"flexible";sessions:PointageFlexible[];objectif:number;serverNow:number};
-export default function PointageShortcut({nom,photo,currentUserId}:{nom:string;photo?:string|null;currentUserId:string}){
+export default function PointageShortcut({nom,photo,currentUserId,variant="sidebar",readOnly=false}:{nom:string;photo?:string|null;currentUserId:string;variant?:"sidebar"|"home";readOnly?:boolean}){
  const s=useMemo(()=>createClient(),[]),router=useRouter(),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
  const [open,setOpen]=useState(false),[data,setData]=useState<Data|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(false);
- const version=useRef(0);
+ const version=useRef(0),popoverId=useId();
+ useEffect(()=>{const closeOther=(e:Event)=>{if((e as CustomEvent<string>).detail!==popoverId)setOpen(false)};window.addEventListener("rev-pointage-menu-open",closeOther);return()=>window.removeEventListener("rev-pointage-menu-open",closeOther)},[popoverId]);
+ useEffect(()=>{if(open)window.dispatchEvent(new CustomEvent("rev-pointage-menu-open",{detail:popoverId}))},[open,popoverId]);
  const refresh=useCallback(async()=>{
   const v=++version.current;setError("");setLoading(true);
   try{
@@ -39,13 +41,13 @@ export default function PointageShortcut({nom,photo,currentUserId}:{nom:string;p
   }finally{if(v===version.current)setLoading(false)}
  },[s,currentUserId]);
  useEffect(()=>{if(open)void refresh();else{version.current++;setData(null);setError("");setLoading(false)}},[open,refresh]);
- useEffect(()=>{const listener=()=>{if(open)void refresh();router.refresh()};window.addEventListener("rev-pointage-change",listener);return()=>window.removeEventListener("rev-pointage-change",listener)},[open,refresh,router]);
+ useEffect(()=>{const listener=()=>{if(open)void refresh();if(variant==="sidebar")router.refresh()};window.addEventListener("rev-pointage-change",listener);return()=>window.removeEventListener("rev-pointage-change",listener)},[open,refresh,router,variant]);
  useEffect(()=>{if(!open)return;const outside=(e:PointerEvent)=>{if(e.target instanceof Node&&!root.current?.contains(e.target))setOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.stopPropagation();setOpen(false);trigger.current?.focus()}};document.addEventListener("pointerdown",outside);document.addEventListener("keydown",key,true);return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",key,true)}},[open]);
  const online=data?.mode==="flexible"?data.sessions.some(x=>!x.fin):data?.mode==="fixe"?data.pointage?.statut==="ouvert"&&!data.pauses.some(x=>!x.fin):undefined;
  return <div className="rev-pointage-shortcut" ref={root}>
- {open&&<div className="rev-pointage-popover" id="rev-pointage-popover"><div className="rev-pointage-head"><strong>Pointage rapide</strong><button type="button" onClick={()=>{setOpen(false);trigger.current?.focus()}} aria-label="Fermer le pointage rapide">×</button></div>
- {loading&&!data?<p>Chargement…</p>:error?<><p role="alert">{error}</p><button type="button" onClick={refresh}>Réessayer</button></>:data?.mode==="flexible"?<PointageFlexiblePanel sessions={data.sessions} objectif={data.objectif} serverNow={data.serverNow} compact/>:data?.mode==="fixe"?<PointagePanel key={data.date} currentUserId={currentUserId} dateDuJour={data.date} pointageInitial={data.pointage} pausesInitiales={data.pauses} compact/>:null}
- <a href="/pointage" onClick={()=>setOpen(false)}>Voir le suivi du temps →</a></div>}
- <button ref={trigger} type="button" className="rev-pointage-trigger" aria-expanded={open} aria-controls={open?"rev-pointage-popover":undefined} onClick={()=>setOpen(v=>!v)}><TeamAvatar nom={nom} photo={photo} size={32} online={online}/><span>{nom}</span><span aria-hidden="true">{open?"⌄":"⌃"}</span></button>
+ {open&&<div className="rev-pointage-popover" id={popoverId}><div className="rev-pointage-head"><strong>Pointage rapide</strong><button type="button" onClick={()=>{setOpen(false);trigger.current?.focus()}} aria-label="Fermer le pointage rapide">×</button></div>
+ {loading&&!data?<p>Chargement…</p>:error?<><p role="alert">{error}</p><button type="button" onClick={refresh}>Réessayer</button></>:data?.mode==="flexible"?<PointageFlexiblePanel sessions={data.sessions} objectif={data.objectif} serverNow={data.serverNow} compact readOnly={readOnly}/>:data?.mode==="fixe"?<PointagePanel key={data.date} currentUserId={currentUserId} dateDuJour={data.date} pointageInitial={data.pointage} pausesInitiales={data.pauses} compact readOnly={readOnly}/>:null}
+ <a href="/pointage" onClick={()=>setOpen(false)}>Voir mes horaires →</a></div>}
+ <button ref={trigger} type="button" className="rev-pointage-trigger" aria-expanded={open} aria-controls={open?popoverId:undefined} onClick={()=>setOpen(v=>!v)}><TeamAvatar nom={nom} photo={photo} size={32} online={online} pause={data?.mode==="fixe"&&data.pauses.some(x=>!x.fin)}/><span>{variant==="home"?"Pointage rapide":nom}</span><span aria-hidden="true">{open?"⌄":"⌃"}</span></button>
  </div>;
 }

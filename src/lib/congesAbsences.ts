@@ -36,8 +36,8 @@ export const STATUT_COULEUR: Record<StatutCongeAbsence, { bg: string; fg: string
 
 // Couleurs pour l'affichage dans les grilles de planning — distinctes des
 // catégories d'horaires et du badge "Repos" (var(--urgent)).
-export const CONGE_COULEUR = { bg: "#e3f5e9", fg: "#1f9254" };
-export const ABSENCE_COULEUR = { bg: "#fdecea", fg: "#a93327" };
+export const CONGE_COULEUR = { bg: "var(--normal-bg)", fg: "var(--normal)" };
+export const ABSENCE_COULEUR = { bg: "var(--urgent-bg)", fg: "var(--urgent)" };
 
 export function formatPeriode(dateDebut: string, dateFin: string) {
   const opts: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };

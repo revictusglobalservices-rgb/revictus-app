@@ -74,10 +74,10 @@ export default async function DashboardCollaborateur() {
 
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 32 }}>
-      <h1 style={{ color: "var(--navy)" }}>Bonjour {profil?.nom ?? ""}</h1>
+      <div className="rev-employee-greeting"><small>Mon espace · Activité quotidienne</small><h1 style={{ color: "var(--navy)",margin:"8px 0" }}>Bonjour {profil?.nom ?? ""}</h1><p style={{color:"var(--ink-2)",margin:0}}>Retrouve tes horaires, tes priorités et les applications de ton quotidien.</p></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginTop: 24 }}>
-        <section className="card">
-          <h3>Pointage du jour</h3>
+        <section className="card-2 rev-kpi-card" data-tone="glacier">
+          <h3 style={{color:"var(--primary-hover)"}}>Pointage du jour</h3>
           {flexible ? (<p style={{color:"var(--ink-2)"}}>{flexError?"Session à vérifier":(flex??[]).some(s=>!s.fin)?"Online":"Offline"} · {formatDuree(totalFlex)} / {histErr?"Objectif à vérifier":objectif>0?formatDuree(objectif*60):"Sans objectif"}</p>) : !pointage ? (
             <p style={{ color: "var(--ink-2)" }}>Pas encore pointé aujourd&apos;hui.</p>
           ) : pointage.statut === "ouvert" ? (
@@ -89,12 +89,12 @@ export default async function DashboardCollaborateur() {
             </p>
           )}
           <a href="/pointage" style={{ fontSize: 13, color: "var(--navy)", fontWeight: 600 }}>
-            Voir le suivi du temps &rarr;
+            Voir mes horaires &rarr;
           </a>
         </section>
 
-        <section className="card">
-          <h3>Tâches prioritaires</h3>
+        <section className="card-2">
+          <h3 style={{color:"var(--navy)"}}>Tâches prioritaires</h3>
           {tachesPrioritaires.length === 0 ? (
             <p style={{ color: "var(--ink-2)" }}>Aucune tâche en attente.</p>
           ) : (
@@ -122,7 +122,7 @@ export default async function DashboardCollaborateur() {
           </a>
         </section>
 
-        <section className="card">
+        <section className="card-2 rev-kpi-card" data-tone="lavender">
           <h3>Kanban personnel</h3>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 13, color: "var(--ink-2)" }}>
             {(Object.keys(STATUT_COMPTEUR_LABEL) as StatutTache[]).map((statut) => (
@@ -136,6 +136,7 @@ export default async function DashboardCollaborateur() {
           </a>
         </section>
       </div>
+      <section className="card-2" style={{marginTop:18}}><h2 style={{margin:"0 0 8px",fontSize:18,color:"var(--navy)"}}>Accès rapides</h2><div className="rev-employee-links"><a href="/pointage">Mes horaires</a><a href="/planning">Mon planning</a><a href="/kanban">Mes tâches</a><a href="/conges">Congés & absences</a><a href="/rapports">Rapports & qualité</a><a href="/idees">Boîte à idées</a></div></section>
     </main>
   );
 }
