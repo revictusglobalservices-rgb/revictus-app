@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   interfaces:
-    if: github.head_ref == 'design-v2-minuit-glacier-preview' || github.head_ref == 'v2-header-profile-preview'
+    if: github.head_ref == 'design-v2-minuit-glacier-preview' || github.head_ref == 'v2-header-profile-preview' || github.head_ref == 'v2-rh-temps-preview'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -33,3 +33,4 @@ jobs:
             sleep 1
           done
           node scripts/qa-minuit-glacier.mjs
+          node scripts/qa-rh-temps.mjs
