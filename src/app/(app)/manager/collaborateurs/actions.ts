@@ -139,3 +139,47 @@ export async function planifierObjectif(id:string,minutes:number,jours:number[],
  if(e)return {ok:false,message:"Impossible d’enregistrer l’objectif."};
  revalidatePath("/manager/collaborateurs");revalidatePath("/manager/planning");revalidatePath("/manager/planning/suivi");return {ok:true,message:"Nouvel objectif planifié. L’historique est conservé."};
 }
+
+export async function corrigerAdresseInvitation(id: string, adresseActuelle: string, nouvelleAdresse: string) {
+  const admin = await administration();
+  if (!admin || typeof id !== "string" || typeof adresseActuelle !== "string" || typeof nouvelleAdresse !== "string") {
+    return { ok: false, message: "Action non autorisée." };
+  }
+
+  const email = nouvelleAdresse.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, message: "Saisissez une adresse e-mail valide." };
+  }
+
+  const { service, profil } = admin;
+  const { data: membre, error: erreurProfil } = await service.from("utilisateurs").select("id,email")
+    .eq("id", id).eq("entreprise_id", profil.entreprise_id).eq("statut", "invite")
+    .in("role", ["collaborateur", "manager"]).is("deleted_at", null).maybeSingle();
+  if (erreurProfil || !membre || membre.email !== adresseActuelle) {
+    return { ok: false, message: "Cette invitation a changé. Actualisez la liste." };
+  }
+
+  const { data: auth, error: erreurAuth } = await service.auth.admin.getUserById(id);
+  const compte = auth?.user;
+  if (erreurAuth || !compte || compte.email_confirmed_at || compte.last_sign_in_at ||
+      compte.identities?.some(identite => identite.provider !== "email") ||
+      compte.email?.toLowerCase() !== membre.email.toLowerCase()) {
+    return { ok: false, message: "Ce compte doit être vérifié avant de corriger son adresse." };
+  }
+  if (email === compte.email?.toLowerCase()) return { ok: true, message: "Adresse inchangée." };
+
+  const { data: doublon, error: erreurDoublon } = await service.from("utilisateurs")
+    .select("id").eq("email", email).maybeSingle();
+  if (erreurDoublon || doublon) return { ok: false, message: "Cette adresse est déjà utilisée ou indisponible." };
+
+  const { error: erreurAuthUpdate } = await service.auth.admin.updateUserById(id, { email });
+  if (erreurAuthUpdate) return { ok: false, message: "Supabase a refusé cette adresse de connexion." };
+
+  const { data: enregistre, error: erreurLecture } = await service.from("utilisateurs")
+    .select("email").eq("id", id).eq("entreprise_id", profil.entreprise_id).maybeSingle();
+  if (erreurLecture || enregistre?.email !== email) {
+    return { ok: false, message: "La correction n’a pas pu être confirmée." };
+  }
+  revalidatePath("/manager/collaborateurs");
+  return { ok: true, message: "Adresse corrigée. Vous pouvez renvoyer l’invitation." };
+}
