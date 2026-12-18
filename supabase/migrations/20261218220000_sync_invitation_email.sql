@@ -23,6 +23,8 @@ begin
   end if;
 
   update public.utilisateurs set email = new.email where id = old.id;
+  delete from auth.one_time_tokens
+    where user_id = old.id and token_type in ('confirmation_token', 'recovery_token');
   new.confirmation_token := '';
   new.confirmation_sent_at := null;
   new.recovery_token := '';
