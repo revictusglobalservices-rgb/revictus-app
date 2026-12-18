@@ -347,6 +347,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      pointer_pour_collaborateur: {
+        Args: { p_cible: string; p_action?: string };
+        Returns: import("@/components/PointageEquipe").EtatPointageDelegue;
+      };
       contrat_preparer_facture: { Args:{p_id:string;p_periode:string}; Returns:string };
       crm_convertir: { Args:{p_id:string;p_adresse:string;p_pays:string}; Returns:string };
       pointer_arrivee: { Args: { p_date: string }; Returns: Pointage };
